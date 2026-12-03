@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+testpaths = ["Tests"]
+python_files = ["test*.py"]
+python_functions = ["test*"]
+pythonpath = ["."]
+addopts = "-ra --tb=short"
