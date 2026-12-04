@@ -14,7 +14,13 @@ Create a set of python functions which simplify the completion of exercises rele
 8. If you come across a problem that seems difficult to implement in python, add it to HARD_PROBLEMS.md with a note on why this is difficult and go on to a different problem.
 9. Keep functionality spread across multiple dedicated files. These are then included in a final package.
 10. You do not need to support multiple SI unit inputs and outputs. For example you may require an input to be in Liters, provided that is documented in the function description.
-11. On all git commits sign with "-Made by Mistral Vibe"
+
+## Pipeline
+1. Find a subject that needs implementation, either in TODO.md or by looking at the provided sources
+2. Implement
+3. Write and run tests
+4. Fix any problems
+5. Write documentation with examples and explanations for code using Zensical. See further guidelines in `DOCUMENTATION.md` 
 
 ## Tests
 1. All functionality must have tests
