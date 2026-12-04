@@ -3,6 +3,10 @@ site_name = "ChemScripts"
 site_description = "Python helpers for OpenStax Chemistry 2e exercises"
 site_url = "https://www.example.com/"
 
+# Emit page.html links instead of directory URLs so the built site works
+# when opened directly from the file system (no web server required).
+use_directory_urls = false
+
 extra_javascript = [
   "javascripts/mathjax.js",
   "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
