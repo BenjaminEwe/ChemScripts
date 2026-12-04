@@ -12,12 +12,20 @@ window.MathJax = {
     processEnvironments: true,
   },
   options: {
-    ignoreHtmlClass: ".*|tex2jax_ignore",
+    ignoreHtmlClass: ".*|",
     processHtmlClass: "arithmatex",
   },
 };
 
 document$.subscribe(() => {
   MathJax.startup.output.clearCache();
+  MathJax.typesetClear();
+  MathJax.texReset();
   MathJax.typesetPromise();
+});
+
+component$.subscribe(({ ref }) => {
+  if (ref.classList.contains("md-annotation")) {
+    MathJax.typesetPromise([ref]);
+  }
 });
