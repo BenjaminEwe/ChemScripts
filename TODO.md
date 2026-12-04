@@ -5,6 +5,8 @@
 - [x] GasLaws.py — ideal gas law, combined gas law, Dalton's law, density/molar
       mass, rms speed, Graham's law, van der Waals equation
       (with VanderwaalsConstants.json), plus Tests/test_GasLaws.py (28 tests)
+- [x] Zensical documentation site (zensical.toml + docs/): subject pages for
+      all GasLaws and Titration functions; DOCUMENTATION.md skeleton fixed
 
 ## Next candidates
 - [ ] Gas stoichiometry helper: reaction stoichiometry -> gas volumes at given
