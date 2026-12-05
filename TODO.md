@@ -7,6 +7,11 @@
       (with VanderwaalsConstants.json), plus Tests/test_GasLaws.py (28 tests)
 - [x] Zensical documentation site (zensical.toml + docs/): subject pages for
       all GasLaws and Titration functions; DOCUMENTATION.md skeleton fixed
+- [x] CoordinationComplex.py — crystal-field spin-state analysis (high/low
+      spin, orbital occupation, unpaired electrons, spin-only magnetic
+      moment, ASCII splitting diagram) with Ligands.json (spectrochemical
+      series) and TransitionMetals.json, custom ligands/metals, and
+      Tests/test_CoordinationComplex.py (59 tests)
 
 ## Next candidates
 - [ ] Gas stoichiometry helper: reaction stoichiometry -> gas volumes at given

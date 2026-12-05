@@ -1,0 +1,121 @@
+{
+  "I-": {
+    "displayName": "iodido",
+    "aliases": ["iodide", "iodo", "iodido"],
+    "fieldStrength": 1.0,
+    "denticity": 1,
+    "charge": -1
+  },
+  "Br-": {
+    "displayName": "bromido",
+    "aliases": ["bromide", "bromo", "bromido"],
+    "fieldStrength": 2.0,
+    "denticity": 1,
+    "charge": -1
+  },
+  "Cl-": {
+    "displayName": "chlorido",
+    "aliases": ["chloride", "chloro", "chlorido"],
+    "fieldStrength": 3.0,
+    "denticity": 1,
+    "charge": -1
+  },
+  "F-": {
+    "displayName": "fluorido",
+    "aliases": ["fluoride", "fluoro", "fluorido"],
+    "fieldStrength": 4.0,
+    "denticity": 1,
+    "charge": -1
+  },
+  "OH-": {
+    "displayName": "hydroxido",
+    "aliases": ["hydroxide", "hydroxo", "hydroxido"],
+    "fieldStrength": 4.5,
+    "denticity": 1,
+    "charge": -1
+  },
+  "H2O": {
+    "displayName": "aqua",
+    "aliases": ["aqua", "water"],
+    "fieldStrength": 5.0,
+    "denticity": 1,
+    "charge": 0
+  },
+  "NCS-": {
+    "displayName": "thiocyanato-N",
+    "aliases": ["thiocyanato", "thiocyanato-n", "thiocyanate", "ncs", "scn-"],
+    "fieldStrength": 5.5,
+    "denticity": 1,
+    "charge": -1
+  },
+  "C2O4^2-": {
+    "displayName": "oxalato",
+    "aliases": ["oxalato", "oxalate", "ox", "c2o4"],
+    "fieldStrength": 6.0,
+    "denticity": 2,
+    "charge": -2
+  },
+  "py": {
+    "displayName": "pyridine",
+    "aliases": ["pyridine"],
+    "fieldStrength": 6.5,
+    "denticity": 1,
+    "charge": 0
+  },
+  "NH3": {
+    "displayName": "ammine",
+    "aliases": ["ammine", "ammonia"],
+    "fieldStrength": 7.0,
+    "denticity": 1,
+    "charge": 0
+  },
+  "en": {
+    "displayName": "ethylenediamine",
+    "aliases": ["ethylenediamine", "nh2ch2ch2nh2"],
+    "fieldStrength": 8.0,
+    "denticity": 2,
+    "charge": 0
+  },
+  "bipy": {
+    "displayName": "2,2'-bipyridine",
+    "aliases": ["bipyridine", "dipy"],
+    "fieldStrength": 9.0,
+    "denticity": 2,
+    "charge": 0
+  },
+  "phen": {
+    "displayName": "1,10-phenanthroline",
+    "aliases": ["phenanthroline", "o-phen"],
+    "fieldStrength": 9.2,
+    "denticity": 2,
+    "charge": 0
+  },
+  "NO2-": {
+    "displayName": "nitro",
+    "aliases": ["nitro", "nitrito-n", "no2-"],
+    "fieldStrength": 9.5,
+    "denticity": 1,
+    "charge": -1
+  },
+  "PPh3": {
+    "displayName": "triphenylphosphine",
+    "aliases": ["triphenylphosphine"],
+    "fieldStrength": 9.8,
+    "denticity": 1,
+    "charge": 0
+  },
+  "CN-": {
+    "displayName": "cyano",
+    "aliases": ["cyano", "cyanide", "cn"],
+    "fieldStrength": 10.2,
+    "denticity": 1,
+    "charge": -1
+  },
+  "CO": {
+    "displayName": "carbonyl",
+    "aliases": ["carbonyl"],
+    "fieldStrength": 11.0,
+    "denticity": 1,
+    "charge": 0
+  }
+}

@@ -25,6 +25,9 @@ nav = [
   { "Acids & Bases" = [
     { "Titration pH" = "subjects/titration.md" },
   ] },
+  { "Transition Metals" = [
+    { "Crystal-field spin states" = "subjects/crystalFieldSpinStates.md" },
+  ] },
 ]
 
 [project.theme]
