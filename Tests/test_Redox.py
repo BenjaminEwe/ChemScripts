@@ -109,6 +109,14 @@ def test_parse_whitespace_is_stripped():
     assert parseFormula("  MnO4^-  ").formula == "MnO4^-"
 
 
+def test_parse_group_without_explicit_multiplier_counts_once():
+    # Regression: a parenthesised/bracketed group with no trailing
+    # multiplier used to be counted zero times instead of once.
+    info = parseFormula("[Cu(NH3)4]SO4")
+    assert info.elements == {"Cu": 1, "N": 4, "H": 12, "S": 1, "O": 4}
+    assert parseFormula("(CH3)2O").elements == {"C": 2, "H": 6, "O": 1}
+
+
 # =============================================================
 # Half-reaction balancing
 # =============================================================

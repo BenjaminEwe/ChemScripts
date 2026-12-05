@@ -31,6 +31,9 @@ nav = [
   { "Redox" = [
     { "Redox balancing" = "subjects/redoxBalancing.md" },
   ] },
+  { "Stoichiometry" = [
+    { "Molar mass from a formula" = "subjects/molarMass.md" },
+  ] },
 ]
 
 [project.theme]

@@ -9,6 +9,10 @@ Python helpers that simplify completing exercises from **OpenStax Chemistry 2e**
   mass, kinetic molecular theory, van der Waals equation (`GasLaws.py`)
 - **Acids & Bases** — pH of mixed acid/base solutions with a species database
   (`Titration.py`)
+- **Transition Metals** — crystal-field spin states and magnetic moments
+  (`CoordinationComplex.py`)
+- **Redox** — balancing half-reactions and skeleton equations (`Redox.py`)
+- **Stoichiometry** — molar mass from a formula string (`MolarMass.py`)
 
 ## Conventions
 

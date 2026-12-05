@@ -18,6 +18,15 @@
       bookkeeping, acidic->basic conversion, and one-step skeleton
       balancing via exact integer nullspace (H2O / H+ / OH- inserted
       automatically), with Tests/test_Redox.py (57 tests)
+- [x] MolarMass.py — molar mass in g/mol from a formula string
+      ("C8H10N4O2", "Pu(NO3)2"), reusing the Redox formula parser, with
+      AtomicMasses.json (IUPAC 2021 standard atomic weights; longest-lived
+      isotope mass numbers for the elements without a standard weight),
+      hydrate support (CuSO4·5H2O / . / *), a per-element
+      molarMassBreakdown, and per-call atomicMasses overrides for
+      isotopes; also fixed a Redox parser bug where a parenthesised/
+      bracketed group without an explicit multiplier was counted zero
+      times ([Cu(NH3)4]SO4), with Tests/test_MolarMass.py (30 tests)
 
 ## Next candidates
 - [ ] Oxidation-state assignment: compute oxidation numbers per element in a

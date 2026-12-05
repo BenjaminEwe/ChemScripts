@@ -116,6 +116,8 @@ def _parseGroup(text: str, pos: int, top: bool) -> tuple[dict[str, int], int]:
             inner, _ = _parseGroup(text[pos + 1 : end - 1], 0, top=False)
             pos = end
             mult, pos = _readDigits(text, pos, text)
+            if mult == 0:
+                mult = 1  # no explicit multiplier -> exactly one group
             for el, c in inner.items():
                 counts[el] = counts.get(el, 0) + c * mult
 
