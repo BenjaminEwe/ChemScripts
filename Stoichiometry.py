@@ -30,9 +30,8 @@ Every function fails hard with a descriptive error when given physically
 impossible or inconsistent input, per the project rules.
 """
 
-from math import isfinite
-
 from MolarMass import molarMass
+from Validation import validatePositive, validateNumber
 
 
 # =============================================================
@@ -42,25 +41,7 @@ from MolarMass import molarMass
 def _validatePositiveMass(value: float, argumentName: str) -> float:
     """Validate a strictly positive finite mass in grams."""
 
-    if not isinstance(value, (int, float)) or isinstance(value, bool):
-        raise ValueError(
-            f"{argumentName} must be a number in grams, got {value!r}."
-        )
-
-    value = float(value)
-
-    if not isfinite(value):
-        raise ValueError(
-            f"{argumentName} must be finite, got {value!r}."
-        )
-
-    if value <= 0.0:
-        raise ValueError(
-            f"{argumentName} must be strictly positive in grams; "
-            f"got {value!r}."
-        )
-
-    return value
+    return validatePositive(value, argumentName, "grams")
 
 
 # =============================================================
@@ -158,13 +139,10 @@ def gravimetricAnalysis(
     )
 
     ratio = molesAnalytePerMolePrecipitate
-    if not isinstance(ratio, (int, float)) or isinstance(ratio, bool):
-        raise ValueError(
-            "molesAnalytePerMolePrecipitate must be a number, got "
-            f"{ratio!r}."
-        )
-    ratio = float(ratio)
-    if not isfinite(ratio) or ratio <= 0.0:
+    ratio = validateNumber(
+        ratio, "molesAnalytePerMolePrecipitate"
+    )
+    if ratio <= 0.0:
         raise ValueError(
             "molesAnalytePerMolePrecipitate must be a strictly positive "
             f"finite number, got {ratio!r}.  It is the moles of analyte "

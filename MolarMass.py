@@ -12,7 +12,7 @@ Provides:
 - ``ATOMIC_MASSES``        the loaded atomic mass database (element symbol ->
                            standard atomic weight in g/mol).
 
-Formula notation is the same as in ``Redox.parseFormula``: element symbols
+Formula notation is the same as in ``ChemFormula.parseFormula``: element symbols
 with optional multipliers and parentheses/brackets (``H2O``, ``Ca(OH)2``,
 ``Fe(CN)6``), optionally with a charge (``SO4^2-``) which does not affect
 the mass.  Hydrates are also accepted with a dot separator:
@@ -36,7 +36,7 @@ import json
 import os
 import re
 
-from Redox import FormulaParseError, parseFormula
+from ChemFormula import FormulaParseError, parseFormula
 
 # =============================================================
 # Atomic mass database
@@ -144,7 +144,7 @@ def molarMassBreakdown(
         MolarMassError: if the formula is malformed, empty, or contains an
             element that has no known atomic mass.
         FormulaParseError: if the formula body cannot be parsed (re-raised
-            from ``Redox.parseFormula`` with a descriptive message).
+            from ``ChemFormula.parseFormula`` with a descriptive message).
     """
 
     counts = _parseFormulaToCounts(formula)

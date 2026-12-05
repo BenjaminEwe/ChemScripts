@@ -1,9 +1,10 @@
 
-import json
 from dataclasses import dataclass
+from math import isfinite
 from pathlib import Path
 from typing import Literal
-from math import isfinite
+
+from DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
 
 
 # =============================================================
@@ -28,6 +29,50 @@ class SolutionInput:
 # Species database loader
 # =============================================================
 
+def _buildSpeciesEntry(
+    key: str, definition: dict
+) -> "SpeciesStrength":
+    """Validate one raw species definition and build a SpeciesStrength."""
+
+    kind = definition.get("kind")
+    isStrong = definition.get("isStrong", False)
+    dissociationConstant = definition.get("dissociationConstant")
+
+    if kind not in ("acid", "base"):
+        raise ValueError(
+            f"Invalid kind for '{key}': {kind}"
+        )
+
+    if not isinstance(isStrong, bool):
+        raise ValueError(
+            f"isStrong must be boolean for '{key}'."
+        )
+
+    if isStrong:
+        if dissociationConstant is not None:
+            raise ValueError(
+                f"Strong species '{key}' must not define "
+                "a dissociation constant."
+            )
+    else:
+        if (
+            not isinstance(dissociationConstant, (int, float))
+            or isinstance(dissociationConstant, bool)
+            or not isfinite(dissociationConstant)
+            or dissociationConstant <= 0.0
+        ):
+            raise ValueError(
+                f"Weak species '{key}' requires a positive "
+                "finite dissociationConstant."
+            )
+
+    return SpeciesStrength(
+        kind=kind,
+        isStrong=isStrong,
+        dissociationConstant=dissociationConstant,
+    )
+
+
 def loadSpeciesDatabase(
     filePath: str | Path | None = None,
 ) -> dict[str, SpeciesStrength]:
@@ -37,80 +82,13 @@ def loadSpeciesDatabase(
     Defaults to TitrationSpecies.json in the same directory as this module.
     """
 
-    if filePath is None:
-        filePath = Path(__file__).parent / "TitrationSpecies.json"
-
-    filePath = Path(filePath)
-
-    if not filePath.is_file():
-        raise FileNotFoundError(
-            f"Species database not found: {filePath}"
-        )
-
-    with filePath.open("r", encoding="utf-8") as file:
-        rawDatabase = json.load(file)
-
-    if not isinstance(rawDatabase, dict):
-        raise ValueError("Species database must be a JSON object.")
-
-    database: dict[str, SpeciesStrength] = {}
-
-    for speciesName, definition in rawDatabase.items():
-
-        key = speciesName.strip().lower()
-
-        if not key:
-            raise ValueError("Species names cannot be empty.")
-
-        if key in database:
-            raise ValueError(f"Duplicate species: {key}")
-
-        if not isinstance(definition, dict):
-            raise ValueError(
-                f"Invalid definition for species '{key}'."
-            )
-
-        kind = definition.get("kind")
-        isStrong = definition.get("isStrong", False)
-        dissociationConstant = definition.get(
-            "dissociationConstant"
-        )
-
-        if kind not in ("acid", "base"):
-            raise ValueError(
-                f"Invalid kind for '{key}': {kind}"
-            )
-
-        if not isinstance(isStrong, bool):
-            raise ValueError(
-                f"isStrong must be boolean for '{key}'."
-            )
-
-        if isStrong:
-            if dissociationConstant is not None:
-                raise ValueError(
-                    f"Strong species '{key}' must not define "
-                    "a dissociation constant."
-                )
-        else:
-            if (
-                not isinstance(dissociationConstant, (int, float))
-                or isinstance(dissociationConstant, bool)
-                or not isfinite(dissociationConstant)
-                or dissociationConstant <= 0.0
-            ):
-                raise ValueError(
-                    f"Weak species '{key}' requires a positive "
-                    "finite dissociationConstant."
-                )
-
-        database[key] = SpeciesStrength(
-            kind=kind,
-            isStrong=isStrong,
-            dissociationConstant=dissociationConstant,
-        )
-
-    return database
+    return loadJsonDatabase(
+        filePath,
+        defaultFilePath=Path(__file__).parent / "TitrationSpecies.json",
+        label="species",
+        buildEntry=_buildSpeciesEntry,
+        normalizeKey=str.lower,
+    )
 
 
 # Load the default database once when the module is imported.
@@ -125,16 +103,9 @@ def createCustomSpecies(
 ) -> SpeciesStrength:
     """Create and register a species for use during this Python session."""
 
-    if not isinstance(speciesName, str):
-        raise ValueError("Species name must be a string.")
-
-    key = speciesName.strip().lower()
-
-    if not key:
-        raise ValueError("Species names cannot be empty.")
-
-    if key in knownSpeciesStrengths:
-        raise ValueError(f"Species already exists: {key}")
+    key = validateNewRegistryKey(
+        knownSpeciesStrengths, speciesName, label="Species", normalizeKey=str.lower
+    )
 
     if kind not in ("acid", "base"):
         raise ValueError(f"Invalid kind for '{key}': {kind}")

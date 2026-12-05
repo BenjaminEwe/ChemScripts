@@ -16,7 +16,13 @@ Every function fails hard with a descriptive error when given
 physically impossible or inconsistent input, per the project rules.
 """
 
-from math import isfinite, sqrt
+from math import sqrt
+from pathlib import Path as _Path
+
+# Shared numeric input validation (also used by Stoichiometry and the
+# database loaders).
+from Validation import validateNumber, validatePositive, validateNonNegative  # noqa: F401
+from DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
 from json import load as _jsonLoad
 from pathlib import Path as _Path
 
@@ -46,15 +52,7 @@ MIN_TEMPERATURE_K = 0.0
 def _validateTemperature(valueK: float, argumentName: str) -> float:
     """Validate a temperature given in kelvin."""
 
-    if not isinstance(valueK, (int, float)) or isinstance(valueK, bool):
-        raise ValueError(
-            f"{argumentName} must be a number in kelvin, got {valueK!r}."
-        )
-
-    valueK = float(valueK)
-
-    if not isfinite(valueK):
-        raise ValueError(f"{argumentName} must be finite, got {valueK!r}.")
+    valueK = validateNumber(valueK, argumentName, "kelvin")
 
     if valueK <= MIN_TEMPERATURE_K:
         raise ValueError(
@@ -64,49 +62,6 @@ def _validateTemperature(valueK: float, argumentName: str) -> float:
         )
 
     return valueK
-
-
-def _validatePositive(value: float, argumentName: str, unit: str) -> float:
-    """Validate a strictly positive finite quantity."""
-
-    if not isinstance(value, (int, float)) or isinstance(value, bool):
-        raise ValueError(
-            f"{argumentName} must be a number in {unit}, got {value!r}."
-        )
-
-    value = float(value)
-
-    if not isfinite(value):
-        raise ValueError(f"{argumentName} must be finite, got {value!r}.")
-
-    if value <= 0.0:
-        raise ValueError(
-            f"{argumentName} must be strictly positive ({unit}); "
-            f"got {value!r}."
-        )
-
-    return value
-
-
-def _validateNonNegative(value: float, argumentName: str, unit: str) -> float:
-    """Validate a finite non-negative quantity."""
-
-    if not isinstance(value, (int, float)) or isinstance(value, bool):
-        raise ValueError(
-            f"{argumentName} must be a number in {unit}, got {value!r}."
-        )
-
-    value = float(value)
-
-    if not isfinite(value):
-        raise ValueError(f"{argumentName} must be finite, got {value!r}.")
-
-    if value < 0.0:
-        raise ValueError(
-            f"{argumentName} cannot be negative ({unit}); got {value!r}."
-        )
-
-    return value
 
 
 # =============================================================
@@ -157,17 +112,17 @@ def solveIdealGas(
     validated = dict(arguments)
 
     if unknown != "pressureAtm":
-        validated["pressureAtm"] = _validatePositive(
+        validated["pressureAtm"] = validatePositive(
             pressureAtm, "pressureAtm", "atm"
         )
 
     if unknown != "volumeLiters":
-        validated["volumeLiters"] = _validatePositive(
+        validated["volumeLiters"] = validatePositive(
             volumeLiters, "volumeLiters", "L"
         )
 
     if unknown != "moles":
-        validated["moles"] = _validatePositive(moles, "moles", "mol")
+        validated["moles"] = validatePositive(moles, "moles", "mol")
 
     if unknown != "temperatureK":
         validated["temperatureK"] = _validateTemperature(
@@ -254,19 +209,19 @@ def combinedGasLaw(
     validated = dict(arguments)
 
     if unknown != "initialPressureAtm":
-        validated["initialPressureAtm"] = _validatePositive(
+        validated["initialPressureAtm"] = validatePositive(
             initialPressureAtm, "initialPressureAtm", "atm"
         )
     if unknown != "finalPressureAtm":
-        validated["finalPressureAtm"] = _validatePositive(
+        validated["finalPressureAtm"] = validatePositive(
             finalPressureAtm, "finalPressureAtm", "atm"
         )
     if unknown != "initialVolumeLiters":
-        validated["initialVolumeLiters"] = _validatePositive(
+        validated["initialVolumeLiters"] = validatePositive(
             initialVolumeLiters, "initialVolumeLiters", "L"
         )
     if unknown != "finalVolumeLiters":
-        validated["finalVolumeLiters"] = _validatePositive(
+        validated["finalVolumeLiters"] = validatePositive(
             finalVolumeLiters, "finalVolumeLiters", "L"
         )
     if unknown != "initialTemperatureK":
@@ -320,7 +275,7 @@ def totalPressureFromPartialPressures(
         raise ValueError("partialPressuresAtm must contain at least one value.")
 
     cleaned = [
-        _validateNonNegative(value, f"partialPressuresAtm[{index}]", "atm")
+        validateNonNegative(value, f"partialPressuresAtm[{index}]", "atm")
         for index, value in enumerate(partialPressuresAtm)
     ]
 
@@ -337,18 +292,15 @@ def partialPressureFromMoleFraction(
     Returns the partial pressure in atm.
     """
 
-    if not isinstance(moleFraction, (int, float)) or isinstance(moleFraction, bool):
-        raise ValueError(f"moleFraction must be a number, got {moleFraction!r}.")
+    moleFraction = validateNumber(moleFraction, "moleFraction")
 
-    moleFraction = float(moleFraction)
-
-    if not isfinite(moleFraction) or not 0.0 <= moleFraction <= 1.0:
+    if not 0.0 <= moleFraction <= 1.0:
         raise ValueError(
             "moleFraction must be between 0 and 1 inclusive, "
             f"got {moleFraction!r}."
         )
 
-    totalPressureAtm = _validatePositive(totalPressureAtm, "totalPressureAtm", "atm")
+    totalPressureAtm = validatePositive(totalPressureAtm, "totalPressureAtm", "atm")
 
     return moleFraction * totalPressureAtm
 
@@ -371,10 +323,10 @@ def partialPressuresFromMoles(
         )
 
     temperatureK = _validateTemperature(temperatureK, "temperatureK")
-    volumeLiters = _validatePositive(volumeLiters, "volumeLiters", "L")
+    volumeLiters = validatePositive(volumeLiters, "volumeLiters", "L")
 
     cleaned = [
-        _validateNonNegative(value, f"molesOfEachGas[{index}]", "mol")
+        validateNonNegative(value, f"molesOfEachGas[{index}]", "mol")
         for index, value in enumerate(molesOfEachGas)
     ]
 
@@ -404,7 +356,7 @@ def moleFractionsFromPartialPressures(
         )
 
     cleaned = [
-        _validateNonNegative(value, f"partialPressuresAtm[{index}]", "atm")
+        validateNonNegative(value, f"partialPressuresAtm[{index}]", "atm")
         for index, value in enumerate(partialPressuresAtm)
     ]
 
@@ -434,10 +386,10 @@ def molarMassFromDensity(
     Returns molar mass in g/mol.
     """
 
-    densityGramsPerLiter = _validatePositive(
+    densityGramsPerLiter = validatePositive(
         densityGramsPerLiter, "densityGramsPerLiter", "g/L"
     )
-    pressureAtm = _validatePositive(pressureAtm, "pressureAtm", "atm")
+    pressureAtm = validatePositive(pressureAtm, "pressureAtm", "atm")
     temperatureK = _validateTemperature(temperatureK, "temperatureK")
 
     return densityGramsPerLiter * GAS_CONSTANT_LATM * temperatureK / pressureAtm
@@ -454,10 +406,10 @@ def densityFromMolarMass(
     Returns density in g/L.
     """
 
-    molarMassGramsPerMole = _validatePositive(
+    molarMassGramsPerMole = validatePositive(
         molarMassGramsPerMole, "molarMassGramsPerMole", "g/mol"
     )
-    pressureAtm = _validatePositive(pressureAtm, "pressureAtm", "atm")
+    pressureAtm = validatePositive(pressureAtm, "pressureAtm", "atm")
     temperatureK = _validateTemperature(temperatureK, "temperatureK")
 
     return molarMassGramsPerMole * pressureAtm / (GAS_CONSTANT_LATM * temperatureK)
@@ -477,7 +429,7 @@ def rmsSpeed(
     Molar mass in g/mol, temperature in K. Returns speed in m/s.
     """
 
-    molarMassGramsPerMole = _validatePositive(
+    molarMassGramsPerMole = validatePositive(
         molarMassGramsPerMole, "molarMassGramsPerMole", "g/mol"
     )
     temperatureK = _validateTemperature(temperatureK, "temperatureK")
@@ -500,10 +452,10 @@ def effusionRateRatio(
     (gas 1 effuses this many times faster than gas 2).
     """
 
-    molarMassOfGas1 = _validatePositive(
+    molarMassOfGas1 = validatePositive(
         molarMassOfGas1, "molarMassOfGas1", "g/mol"
     )
-    molarMassOfGas2 = _validatePositive(
+    molarMassOfGas2 = validatePositive(
         molarMassOfGas2, "molarMassOfGas2", "g/mol"
     )
 
@@ -519,6 +471,18 @@ _VANDERWAALS_FILE = _Path(__file__).parent / "VanderwaalsConstants.json"
 _vanderwaalsNameToKey: dict[str, str] = {}
 
 
+def _buildGasEntry(key: str, definition: dict) -> dict[str, float]:
+    """Validate one raw van der Waals definition and build its entry."""
+
+    a = definition.get("a")
+    b = definition.get("b")
+
+    validatePositive(a, f"Gas '{key}' constant 'a'", "atm*L^2/mol^2")
+    validatePositive(b, f"Gas '{key}' constant 'b'", "L/mol")
+
+    return {"a": float(a), "b": float(b)}
+
+
 def loadVanderwaalsDatabase(
     filePath: str | _Path | None = None,
 ) -> dict[str, dict[str, float]]:
@@ -532,56 +496,13 @@ def loadVanderwaalsDatabase(
         b  ->  L/mol           (molecular volume correction)
     """
 
-    if filePath is None:
-        filePath = _VANDERWAALS_FILE
-
-    filePath = _Path(filePath)
-
-    if not filePath.is_file():
-        raise FileNotFoundError(f"Van der Waals database not found: {filePath}")
-
-    with filePath.open("r", encoding="utf-8") as file:
-        rawDatabase = _jsonLoad(file)
-
-    if not isinstance(rawDatabase, dict):
-        raise ValueError("Van der Waals database must be a JSON object.")
-
-    database: dict[str, dict[str, float]] = {}
-
-    for gasName, definition in rawDatabase.items():
-
-        key = gasName.strip().lower()
-
-        if not key:
-            raise ValueError("Gas names cannot be empty.")
-
-        if key in database:
-            raise ValueError(f"Duplicate gas in database: {key}")
-
-        if not isinstance(definition, dict):
-            raise ValueError(f"Invalid definition for gas '{key}'.")
-
-        a = definition.get("a")
-        b = definition.get("b")
-
-        for name, value, unit in (
-            ("a", a, "atm*L^2/mol^2"),
-            ("b", b, "L/mol"),
-        ):
-            if (
-                not isinstance(value, (int, float))
-                or isinstance(value, bool)
-                or not isfinite(value)
-                or value <= 0.0
-            ):
-                raise ValueError(
-                    f"Gas '{key}' requires a positive finite '{name}' "
-                    f"({unit}); got {value!r}."
-                )
-
-        database[key] = {"a": float(a), "b": float(b)}
-
-    return database
+    return loadJsonDatabase(
+        filePath,
+        defaultFilePath=_VANDERWAALS_FILE,
+        label="Van der Waals",
+        buildEntry=_buildGasEntry,
+        normalizeKey=str.lower,
+    )
 
 
 # Loaded once at import time.
@@ -623,34 +544,18 @@ def createCustomGas(
     a in atm*L^2/mol^2, b in L/mol.
     """
 
-    if not isinstance(gasName, str):
-        raise ValueError(f"gasName must be a string, got {gasName!r}.")
-
-    key = gasName.strip().lower()
-
-    if not key:
-        raise ValueError("Gas names cannot be empty.")
-
-    if key in knownVanderwaalsConstants:
-        raise ValueError(f"Gas already exists: {key}")
+    key = validateNewRegistryKey(
+        knownVanderwaalsConstants, gasName, label="Gas", normalizeKey=str.lower
+    )
 
     validated = {}
 
-    for name, value, unit in (
-        ("a", aAtmL2PerMol2, "atm*L^2/mol^2"),
-        ("b", bLitersPerMol, "L/mol"),
-    ):
-        if (
-            not isinstance(value, (int, float))
-            or isinstance(value, bool)
-            or not isfinite(value)
-            or value <= 0.0
-        ):
-            raise ValueError(
-                f"Custom gas '{key}' requires a positive finite {name} "
-                f"({unit}); got {value!r}."
-            )
-        validated[name] = float(value)
+    validated["a"] = validatePositive(
+        aAtmL2PerMol2, f"Custom gas '{key}' constant 'a'", "atm*L^2/mol^2"
+    )
+    validated["b"] = validatePositive(
+        bLitersPerMol, f"Custom gas '{key}' constant 'b'", "L/mol"
+    )
 
     knownVanderwaalsConstants[key] = validated
     return dict(validated)
@@ -675,24 +580,14 @@ def vanDerWaalsPressure(
     molecular volume consumes the whole container).
     """
 
-    moles = _validatePositive(moles, "moles", "mol")
-    volumeLiters = _validatePositive(volumeLiters, "volumeLiters", "L")
+    moles = validatePositive(moles, "moles", "mol")
+    volumeLiters = validatePositive(volumeLiters, "volumeLiters", "L")
     temperatureK = _validateTemperature(temperatureK, "temperatureK")
 
-    for name, value, unit in (
-        ("aAtmL2PerMol2", aAtmL2PerMol2, "atm*L^2/mol^2"),
-        ("bLitersPerMol", bLitersPerMol, "L/mol"),
-    ):
-        if (
-            not isinstance(value, (int, float))
-            or isinstance(value, bool)
-            or not isfinite(value)
-            or value <= 0.0
-        ):
-            raise ValueError(
-                f"{name} must be a positive finite number ({unit}); "
-                f"got {value!r}."
-            )
+    aAtmL2PerMol2 = validatePositive(
+        aAtmL2PerMol2, "aAtmL2PerMol2", "atm*L^2/mol^2"
+    )
+    bLitersPerMol = validatePositive(bLitersPerMol, "bLitersPerMol", "L/mol")
 
     excludedVolume = moles * float(bLitersPerMol)
 

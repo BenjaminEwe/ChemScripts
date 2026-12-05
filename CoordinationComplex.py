@@ -23,11 +23,12 @@ Custom ligands and metals can be created for the current session with
 `createCustomLigand` and `createCustomMetal`.
 """
 
-import json
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
+
+from DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
 
 
 # =============================================================
@@ -176,6 +177,46 @@ class SpinAnalysis:
 # Database loaders
 # =============================================================
 
+def _buildLigandEntry(key: str, definition: dict) -> "Ligand":
+    """Validate one raw ligand definition and build a Ligand."""
+
+    displayName = definition.get("displayName", key)
+    fieldStrength = definition.get("fieldStrength")
+    denticity = definition.get("denticity")
+    charge = definition.get("charge")
+
+    if (
+        not isinstance(fieldStrength, (int, float))
+        or isinstance(fieldStrength, bool)
+        or not math.isfinite(fieldStrength)
+        or fieldStrength <= 0.0
+    ):
+        raise ValueError(
+            f"Ligand '{key}' requires a positive finite "
+            "fieldStrength (spectrochemical rank)."
+        )
+
+    if (
+        not isinstance(denticity, int)
+        or isinstance(denticity, bool)
+        or denticity < 1
+    ):
+        raise ValueError(
+            f"Ligand '{key}' requires an integer denticity >= 1."
+        )
+
+    if not isinstance(charge, int) or isinstance(charge, bool):
+        raise ValueError(f"Ligand '{key}' requires an integer charge.")
+
+    return Ligand(
+        name=key,
+        displayName=displayName,
+        fieldStrength=float(fieldStrength),
+        denticity=denticity,
+        charge=charge,
+    )
+
+
 def loadLigandDatabase(
     filePath: str | Path | None = None,
 ) -> dict[str, Ligand]:
@@ -188,71 +229,10 @@ def loadLigandDatabase(
     function (re)builds.
     """
 
-    if filePath is None:
-        filePath = Path(__file__).parent / "Ligands.json"
-
-    filePath = Path(filePath)
-
-    if not filePath.is_file():
-        raise FileNotFoundError(f"Ligand database not found: {filePath}")
-
-    with filePath.open("r", encoding="utf-8") as file:
-        rawDatabase = json.load(file)
-
-    if not isinstance(rawDatabase, dict):
-        raise ValueError("Ligand database must be a JSON object.")
-
-    database: dict[str, Ligand] = {}
     aliasMap: dict[str, str] = {}
 
-    for ligandName, definition in rawDatabase.items():
-
-        key = ligandName.strip()
-
-        if not key:
-            raise ValueError("Ligand names cannot be empty.")
-
-        if key in database:
-            raise ValueError(f"Duplicate ligand: {key}")
-
-        if not isinstance(definition, dict):
-            raise ValueError(f"Invalid definition for ligand '{key}'.")
-
-        displayName = definition.get("displayName", key)
-        fieldStrength = definition.get("fieldStrength")
-        denticity = definition.get("denticity")
-        charge = definition.get("charge")
-
-        if (
-            not isinstance(fieldStrength, (int, float))
-            or isinstance(fieldStrength, bool)
-            or not math.isfinite(fieldStrength)
-            or fieldStrength <= 0.0
-        ):
-            raise ValueError(
-                f"Ligand '{key}' requires a positive finite "
-                "fieldStrength (spectrochemical rank)."
-            )
-
-        if (
-            not isinstance(denticity, int)
-            or isinstance(denticity, bool)
-            or denticity < 1
-        ):
-            raise ValueError(
-                f"Ligand '{key}' requires an integer denticity >= 1."
-            )
-
-        if not isinstance(charge, int) or isinstance(charge, bool):
-            raise ValueError(f"Ligand '{key}' requires an integer charge.")
-
-        database[key] = Ligand(
-            name=key,
-            displayName=displayName,
-            fieldStrength=float(fieldStrength),
-            denticity=denticity,
-            charge=charge,
-        )
+    def buildEntry(key: str, definition: dict) -> Ligand:
+        ligand = _buildLigandEntry(key, definition)
 
         aliasMap[key.lower()] = key
         for alias in definition.get("aliases", []):
@@ -268,12 +248,48 @@ def loadLigandDatabase(
                 )
             aliasMap[aliasKey] = key
 
+        return ligand
+
+    database = loadJsonDatabase(
+        filePath,
+        defaultFilePath=Path(__file__).parent / "Ligands.json",
+        label="ligand",
+        buildEntry=buildEntry,
+    )
+
     # Rebuild the module-level alias map (this loader may be pointed at a
     # custom database file).
     ligandAliases.clear()
     ligandAliases.update(aliasMap)
 
     return database
+
+
+def _buildMetalEntry(key: str, definition: dict) -> "TransitionMetal":
+    """Validate one raw metal definition and build a TransitionMetal."""
+
+    name = definition.get("name")
+    group = definition.get("group")
+    period = definition.get("period")
+
+    if not isinstance(name, str) or not name:
+        raise ValueError(f"Metal '{key}' requires a name.")
+
+    if (
+        not isinstance(group, int)
+        or isinstance(group, bool)
+        or not 3 <= group <= 12
+    ):
+        raise ValueError(
+            f"Metal '{key}' requires a d-block group between 3 and 12."
+        )
+
+    if period is not None and (
+        not isinstance(period, int) or isinstance(period, bool)
+    ):
+        raise ValueError(f"Metal '{key}' has an invalid period.")
+
+    return TransitionMetal(symbol=key, name=name, group=group, period=period)
 
 
 def loadMetalDatabase(
@@ -286,61 +302,12 @@ def loadMetalDatabase(
     module. Returns a mapping of metal symbol -> TransitionMetal.
     """
 
-    if filePath is None:
-        filePath = Path(__file__).parent / "TransitionMetals.json"
-
-    filePath = Path(filePath)
-
-    if not filePath.is_file():
-        raise FileNotFoundError(f"Metal database not found: {filePath}")
-
-    with filePath.open("r", encoding="utf-8") as file:
-        rawDatabase = json.load(file)
-
-    if not isinstance(rawDatabase, dict):
-        raise ValueError("Metal database must be a JSON object.")
-
-    database: dict[str, TransitionMetal] = {}
-
-    for symbol, definition in rawDatabase.items():
-
-        key = symbol.strip()
-
-        if not key:
-            raise ValueError("Metal symbols cannot be empty.")
-
-        if key in database:
-            raise ValueError(f"Duplicate metal: {key}")
-
-        if not isinstance(definition, dict):
-            raise ValueError(f"Invalid definition for metal '{key}'.")
-
-        name = definition.get("name")
-        group = definition.get("group")
-        period = definition.get("period")
-
-        if not isinstance(name, str) or not name:
-            raise ValueError(f"Metal '{key}' requires a name.")
-
-        if (
-            not isinstance(group, int)
-            or isinstance(group, bool)
-            or not 3 <= group <= 12
-        ):
-            raise ValueError(
-                f"Metal '{key}' requires a d-block group between 3 and 12."
-            )
-
-        if period is not None and (
-            not isinstance(period, int) or isinstance(period, bool)
-        ):
-            raise ValueError(f"Metal '{key}' has an invalid period.")
-
-        database[key] = TransitionMetal(
-            symbol=key, name=name, group=group, period=period
-        )
-
-    return database
+    return loadJsonDatabase(
+        filePath,
+        defaultFilePath=Path(__file__).parent / "TransitionMetals.json",
+        label="metal",
+        buildEntry=_buildMetalEntry,
+    )
 
 
 # Load the default databases once when the module is imported.
@@ -369,13 +336,10 @@ def createCustomLigand(
     (case-insensitively) in `analyzeComplex` and related functions.
     """
 
-    if not isinstance(name, str) or not name.strip():
-        raise ValueError("Ligand name must be a non-empty string.")
-
-    key = name.strip()
-
-    if key.lower() in ligandAliases:
-        raise ValueError(f"Ligand already exists: {key}")
+    # Ligands are resolved case-insensitively through `ligandAliases`.
+    key = validateNewRegistryKey(
+        ligandAliases, name, label="Ligand", normalizeKey=str.lower
+    )
 
     if (
         not isinstance(fieldStrength, (int, float))

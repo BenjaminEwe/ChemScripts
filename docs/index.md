@@ -14,6 +14,19 @@ Python helpers that simplify completing exercises from **OpenStax Chemistry 2e**
 - **Redox** — balancing half-reactions and skeleton equations (`Redox.py`)
 - **Stoichiometry** — molar mass from a formula string (`MolarMass.py`)
 
+## Shared infrastructure
+
+A few modules exist purely to support the ones above and hold no
+calculations of their own:
+
+- `ChemFormula.py` — the one chemical-formula parser used everywhere
+  (element counts + charge, `^` charge notation, `e^-`). Used by
+  `Redox.py` (which re-exports `parseFormula`) and `MolarMass.py`.
+- `Validation.py` — shared numeric input validation
+  (`validatePositive`, `validateNonNegative`, `validateNumber`).
+- `DatabaseLoader.py` — shared JSON database loading and custom-entry
+  registration behind every `load*Database` and `createCustom*` function.
+
 ## Conventions
 
 All functions follow these project-wide rules:
