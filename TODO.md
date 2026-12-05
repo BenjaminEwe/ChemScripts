@@ -1,6 +1,15 @@
 # TODO
 
 ## Done
+- [x] Stoichiometry.py — gravimetric analysis: mass percent of an analyte in
+      a sample from the mass of an insoluble precipitate formed with an
+      excess reagent (moles precipitate -> moles analyte via a configurable
+      stoichiometric ratio, default 1:1), with a formatted three-line report
+      string (sample weight / mass percent / analyte mass), a physically
+      impossible-result check (analyte mass > sample mass), hydrate support
+      and atomicMasses overrides via MolarMass.py; documented restriction:
+      the precipitate must be fully insoluble and the reagent in excess.
+      With Tests/test_Stoichiometry.py (17 tests)
 - [x] Titration.py — pH of mixing acid/base solutions (with TitrationSpecies.json)
 - [x] GasLaws.py — ideal gas law, combined gas law, Dalton's law, density/molar
       mass, rms speed, Graham's law, van der Waals equation

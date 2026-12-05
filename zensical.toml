@@ -33,6 +33,7 @@ nav = [
   ] },
   { "Stoichiometry" = [
     { "Molar mass from a formula" = "subjects/molarMass.md" },
+    { "Gravimetric analysis" = "subjects/gravimetricAnalysis.md" },
   ] },
 ]
 
