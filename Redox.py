@@ -3,8 +3,6 @@ Redox.py — balance REDOX reactions (OpenStax Chemistry 2e, Chapters 4 & 17).
 
 Provides:
 
-- ``parseFormula``            parse a chemical formula (with charge) into
-                              element counts + charge.
 - ``balanceHalfReaction``     balance a single half-reaction with the
                               textbook algorithm: balance everything except
                               H and O, balance O with H2O, balance H with
@@ -31,6 +29,9 @@ Notation for species:
   parenthesis also means a magnitude-1 charge: ``H+``, ``OH-``, ``Fe3+``
   is NOT accepted (ambiguous) — write ``Fe^3+``.
 - The electron is written ``e^-`` (or ``e-``).
+
+Species strings are parsed with the shared parser in ``ChemFormula.py``;
+see that module for the full notation reference.
 """
 
 from __future__ import annotations
@@ -40,13 +41,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from math import gcd
 
-# The formula parser is shared with MolarMass and lives in its own module.
-# Re-exported here so ``from Redox import parseFormula`` keeps working.
-from ChemFormula import (  # noqa: F401  (re-export)
-    FormulaInfo,
-    FormulaParseError,
-    parseFormula,
-)
+from ChemFormula import FormulaInfo, FormulaParseError, parseFormula
 
 MEDIUMS = ("acidic", "basic")
 

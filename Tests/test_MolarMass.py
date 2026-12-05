@@ -13,8 +13,8 @@ import os
 
 import pytest
 
+from ChemFormula import FormulaParseError
 from MolarMass import ATOMIC_MASSES, MolarMassError, molarMass, molarMassBreakdown
-from Redox import FormulaParseError
 
 DATA_FILE = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),

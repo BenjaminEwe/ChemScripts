@@ -21,7 +21,7 @@ calculations of their own:
 
 - `ChemFormula.py` — the one chemical-formula parser used everywhere
   (element counts + charge, `^` charge notation, `e^-`). Used by
-  `Redox.py` (which re-exports `parseFormula`) and `MolarMass.py`.
+  `Redox.py` and `MolarMass.py`.
 - `Validation.py` — shared numeric input validation
   (`validatePositive`, `validateNonNegative`, `validateNumber`).
 - `DatabaseLoader.py` — shared JSON database loading and custom-entry

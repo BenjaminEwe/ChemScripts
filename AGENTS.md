@@ -17,6 +17,7 @@ The module and database files stay flat in the repo root (`*.py` modules next to
 8. If you come across a problem that seems difficult to implement in python, add it to HARD_PROBLEMS.md with a note on why this is difficult and go on to a different problem.
 9. Keep functionality spread across multiple dedicated files. These are then included in a final package.
 10. You do not need to support multiple SI unit inputs and outputs. For example you may require an input to be in Liters, provided that is documented in the function description.
+11. No legacy support: the package has no external users, so never keep compatibility shims, re-exports, or deprecated wrappers around for old call patterns. When a new structure is smarter, make the breaking change and update the tests, docs, and `Examples.ipynb` to match in the same commit.
 
 ## Pipeline
 1. Find a subject that needs implementation, either in TODO.md or by looking at the provided sources

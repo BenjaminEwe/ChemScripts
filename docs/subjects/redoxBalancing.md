@@ -109,7 +109,8 @@ print(balanceSkeletonEquation("Cl2 -> Cl^- + ClO3^-", "basic"))
 Invalid input fails hard:
 
 ```python
-from Redox import balanceSkeletonEquation, parseFormula
+from ChemFormula import parseFormula
+from Redox import balanceSkeletonEquation
 
 balanceSkeletonEquation("H2 + O2 -> H2O + H2O2")
 # RedoxBalanceError: ... does not have a unique balance ...

@@ -8,12 +8,12 @@ description: Computes the molar mass of a chemical species from its formula stri
 ## Overview
 
 `MolarMass.py` turns a formula string into a molar mass in g/mol. The
-formula is parsed with the shared parser (`ChemFormula.parseFormula`,
-also re-exported as `Redox.parseFormula`), so any species notation that
-works there works here too, and masses come from `AtomicMasses.json`
-(IUPAC 2021 standard atomic weights; for the elements with no standard
-atomic weight — Tc, Pm and the synthetic elements — the mass number of
-the longest-lived isotope is used, the usual textbook convention).
+formula is parsed with the shared parser (`ChemFormula.parseFormula`),
+so any species notation that works there works here too, and masses come
+from `AtomicMasses.json` (IUPAC 2021 standard atomic weights; for the
+elements with no standard atomic weight — Tc, Pm and the synthetic
+elements — the mass number of the longest-lived isotope is used, the
+usual textbook convention).
 
 Two functions are provided:
 

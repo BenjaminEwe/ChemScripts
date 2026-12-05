@@ -10,15 +10,14 @@ comparisons.  Run with ``python -m pytest``.
 
 import pytest
 
+from ChemFormula import FormulaParseError, parseFormula
 from Redox import (
     BalancedEquation,
-    FormulaParseError,
     HalfReaction,
     RedoxBalanceError,
     balanceHalfReaction,
     balanceSkeletonEquation,
     combineHalfReactions,
-    parseFormula,
 )
 
 
