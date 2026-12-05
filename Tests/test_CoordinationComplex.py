@@ -445,6 +445,13 @@ def test_diagram_octahedralStructure():
     analysis = analyzeComplex("Fe", [("CN-", 6)], charge=-4)
     diagram = analysis.diagram
 
+    # First line is a self-describing title: formula + spin state.
+    titleLine = diagram.splitlines()[0]
+    assert "[Fe(CN-)6]^4-" in titleLine
+    assert "low-spin" in titleLine
+    assert "octahedral" in titleLine
+    assert "d6" in titleLine
+
     # Level labels, gap label and orbital labels are present.
     assert "eg" in diagram
     assert "t2g" in diagram

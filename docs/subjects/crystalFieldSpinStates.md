@@ -58,9 +58,12 @@ print(analysis.magneticMomentBM)   # 0.0
 print(analysis)                    # full report with the ASCII diagram
 ```
 
-The rendered diagram for this complex:
+The rendered diagram carries its own title line, so printing
+`analysis.diagram` alone is self-describing:
 
 ```text
+[Fe(CN-)6]^4- (low-spin, octahedral, d6)
+
   eg      ┌───────┐   ┌───────┐
           │       │   │       │
           └───────┘   └───────┘

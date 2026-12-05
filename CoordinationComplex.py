@@ -787,22 +787,31 @@ def _buildDiagram(analysisParts: dict) -> str:
     info = _GEOMETRY_INFO[geometry]
 
     if geometry == "squarePlanar":
-        return _squarePlanarDiagram(occupation, info["order"])
+        body = _squarePlanarDiagram(occupation, info["order"])
+    else:
+        if geometry == "octahedral":
+            lowerOcc, upperOcc = occupation[:3], occupation[3:]
+        else:  # tetrahedral: e (2 orbitals) below, t2 (3 orbitals) above
+            lowerOcc, upperOcc = occupation[:2], occupation[2:]
 
-    if geometry == "octahedral":
-        lowerOcc, upperOcc = occupation[:3], occupation[3:]
-    else:  # tetrahedral: e (2 orbitals) below, t2 (3 orbitals) above
-        lowerOcc, upperOcc = occupation[:2], occupation[2:]
+        body = _twoLevelDiagram(
+            lowerOcc,
+            upperOcc,
+            info["lowerLabel"],
+            info["upperLabel"],
+            info["lowerBoxLabels"],
+            info["upperBoxLabels"],
+            info["gapLabel"],
+        )
 
-    return _twoLevelDiagram(
-        lowerOcc,
-        upperOcc,
-        info["lowerLabel"],
-        info["upperLabel"],
-        info["lowerBoxLabels"],
-        info["upperBoxLabels"],
-        info["gapLabel"],
+    # Self-describing title: formula, spin state, geometry and d count.
+    title = (
+        f"{analysisParts['complexFormula']} "
+        f"({analysisParts['spinState']}, "
+        f"{geometry}, d{analysisParts['dElectronCount']})"
     )
+
+    return title + "\n\n" + body
 
 
 # =============================================================
@@ -1002,6 +1011,9 @@ def analyzeComplex(
     analysisParts = {
         "geometry": geometry,
         "occupation": occupation,
+        "complexFormula": _complexFormula(metalDef.symbol, parsedLigands, charge),
+        "spinState": spinState,
+        "dElectronCount": dCount,
     }
 
     analysis = SpinAnalysis(
