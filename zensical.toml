@@ -28,6 +28,9 @@ nav = [
   { "Transition Metals" = [
     { "Crystal-field spin states" = "subjects/crystalFieldSpinStates.md" },
   ] },
+  { "Redox" = [
+    { "Redox balancing" = "subjects/redoxBalancing.md" },
+  ] },
 ]
 
 [project.theme]

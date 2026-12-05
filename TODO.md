@@ -12,8 +12,17 @@
       moment, ASCII splitting diagram) with Ligands.json (spectrochemical
       series) and TransitionMetals.json, custom ligands/metals, and
       Tests/test_CoordinationComplex.py (59 tests)
+- [x] Redox.py — redox reaction balancing: formula parser with charges,
+      half-reaction balancing (balance non-H/O, O with H2O, H with H+,
+      charge with e-), combining half-reactions with electron
+      bookkeeping, acidic->basic conversion, and one-step skeleton
+      balancing via exact integer nullspace (H2O / H+ / OH- inserted
+      automatically), with Tests/test_Redox.py (57 tests)
 
 ## Next candidates
+- [ ] Oxidation-state assignment: compute oxidation numbers per element in a
+      species (needed to report electronsTransferred for skeleton-balanced
+      equations and as groundwork for electrochemistry)
 - [ ] Gas stoichiometry helper: reaction stoichiometry -> gas volumes at given
       T/P (ties into Chapter 4 limiting reagents + Chapter 8)
 - [ ] Thermochemistry (Chapter 9): calorimetry (q = m*c*dT), enthalpy of
