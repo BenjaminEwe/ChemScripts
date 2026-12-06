@@ -21,6 +21,9 @@ description: Balances redox half-reactions and full skeleton equations in acidic
 
 All arithmetic is exact (integers and fractions); no floating point is used in
 the balancing itself. Every invalid input fails hard with a descriptive error.
+When a skeleton has no unique balance at all, `redoxBalanceVerdict` /
+`isBalancedRedox` can still check any proposed, fully-coefficiented equation
+against it.
 
 ## Variables & Units
 
@@ -28,6 +31,7 @@ the balancing itself. Every invalid input fails hard with a descriptive error.
 | :--- | :--- | :--- | :--- |
 | `reactant`, `product` | Half-reaction species | text strings | e.g. `"MnO4^-"`, `"Fe^2+"` |
 | `equation` | Skeleton equation | text string | e.g. `"MnO4^- + Fe^2+ -> Mn^2+ + Fe^3+"` |
+| `equation` (verdict) | Proposed balance with explicit integer coefficients | text string | e.g. `"2MnO4^- + 5H2O2 + 6H^+ -> 2Mn^2+ + 5O2 + 8H2O"`; a missing coefficient means 1 |
 | `medium` | Solution medium | `"acidic"` or `"basic"` | Default `"acidic"`; decides whether $\text{H}^+$ or $\text{OH}^-$ is inserted |
 | `electronsTransferred` | Electrons moved per equation as written | count (dimensionless) | Set by the half-reaction route; `None` for skeleton balancing |
 
@@ -119,14 +123,59 @@ parseFormula("Fe2+")
 # FormulaParseError: Ambiguous charge ... use 'Fe^2+' for iron(II).
 ```
 
+### Checking a proposed balance (`redoxBalanceVerdict` / `isBalancedRedox`)
+
+Some skeletons — permanganate plus peroxide is the classic case — have
+**infinitely many** atom- and charge-balanced solutions, because one of the
+species can additionally react on its own. For the skeleton
+$\text{MnO}_4^- + \text{H}_2\text{O}_2 + \text{H}^+ \rightarrow \text{Mn}^{2+} + \text{O}_2 + \text{H}_2\text{O}$
+every equation
+
+$$\underbrace{2\,\text{MnO}_4^- + 5\,\text{H}_2\text{O}_2 + 6\,\text{H}^+ \rightarrow 2\,\text{Mn}^{2+} + 5\,\text{O}_2 + 8\,\text{H}_2\text{O}}_{\text{true redox}} \;+\; n \cdot \underbrace{(2\,\text{H}_2\text{O}_2 \rightarrow \text{O}_2 + 2\,\text{H}_2\text{O})}_{\text{peroxide decomposition}}$$
+
+balances, so the linear system cannot single out the chemically intended
+answer and `balanceSkeletonEquation` refuses (see the error message). What you
+can still do is **check a proposed balance yourself**:
+
+```python
+from chemscripts.Redox import isBalancedRedox, redoxBalanceVerdict
+
+redoxBalanceVerdict("2MnO4^- + 5H2O2 + 6H^+ -> 2Mn^2+ + 5O2 + 8H2O")
+# 'possible solution'  -- balances, but the species set admits others
+
+isBalancedRedox("2MnO4^- + 5H2O2 + 6H^+ -> 2Mn^2+ + 5O2 + 8H2O")
+# True
+
+redoxBalanceVerdict("2H^+ + 2MnO4^- + H2O2 -> 2Mn^2+ + 3O2 + 5H2O")
+# 'not a solution'     -- H, O and charge all fail
+
+redoxBalanceVerdict("MnO4^- + 5Fe^2+ + 8H^+ -> Mn^2+ + 5Fe^3+ + 4H2O")
+# 'only solution'      -- balanced, lowest terms, unique balance
+```
+
+The three verdicts:
+
+| Verdict | Meaning |
+| :--- | :--- |
+| `"not a solution"` | Well-formed, but atoms and/or charge do not balance. |
+| `"possible solution"` | Balances, but is not *the* unique lowest-terms balance of the species as written: either the species set admits several independent balances (ambiguous skeleton), or the coefficients share a common factor $> 1$. |
+| `"only solution"` | Balances, coefficients in lowest terms, and the species set as written admits exactly one balance (up to scaling) — `balanceSkeletonEquation` on the same equation would return exactly this. |
+
+`isBalancedRedox(equation)` is the boolean convenience wrapper: `True` exactly
+when the verdict is not `"not a solution"`. Structural problems (missing
+arrow, coefficient 0, duplicated species, free electrons) raise a descriptive
+`RedoxBalanceError` rather than returning a verdict.
+
 ## Limitations & Assumptions
 
 * Inputs must be molecular species with explicit charges in the notation
   above; hydrated salts (`CuSO4·5H2O`) and state suffixes (`(aq)`) are not
   parsed.
 * `balanceSkeletonEquation` refuses systems with more than one independent
-  balance (e.g. two independent redox couples in one skeleton) — split them
-  and use the half-reaction API instead.
+  balance (e.g. two independent redox couples in one skeleton, or a species
+  such as $\text{H}_2\text{O}_2$ that can also disproportionate on its own) —
+  split them and use the half-reaction API instead, or check a proposed
+  balance with `redoxBalanceVerdict`.
 * A species that ends up with coefficient 0, or that must move to the other
   side of the arrow, raises a descriptive `RedoxBalanceError` rather than
   being silently rearranged.

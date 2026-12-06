@@ -16,6 +16,13 @@ Provides:
                               Produces exactly the same result as the
                               half-reaction method for any redox equation
                               with a unique balance.
+- ``redoxBalanceVerdict``     classify a proposed fully-coefficiented
+                              equation as "not a solution" / "possible
+                              solution" / "only solution" — useful for
+                              skeletons whose species set admits several
+                              independent balances.
+- ``isBalancedRedox``         True when a proposed equation balances
+                              (atoms and charge) at all.
 
 All arithmetic is exact (integers / Fractions); there is no floating point
 anywhere near the balancing itself.  Everything fails hard with a
@@ -40,6 +47,7 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 from math import gcd
+from typing import Literal
 
 from .ChemFormula import FormulaInfo, FormulaParseError, parseFormula
 
@@ -827,3 +835,199 @@ def balanceSkeletonEquation(
     _checkBalanced(left, right, f"balanceSkeletonEquation({equation!r})")
 
     return BalancedEquation(left=left, right=right, medium=medium)
+
+
+# =============================================================
+# Checking a proposed balance
+# =============================================================
+
+RedoxBalanceVerdict = Literal[
+    "not a solution", "possible solution", "only solution"
+]
+
+_COEFF_TOKEN_PATTERN = re.compile(r"^(\d+)\s*(.*)$")
+
+
+def _parseProposedSide(
+    text: str, sideName: str, equation: str
+) -> list[tuple[FormulaInfo, int]]:
+    """Parse one side of a proposed balance into (formulaInfo, coefficient).
+
+    Each token is a species with an optional leading integer coefficient
+    (default 1): ``2MnO4^-``, ``1H2O2``, ``H2O``.
+    """
+
+    tokens = [t.strip() for t in re.split(r"\s+\+\s+", text.strip())]
+    if not tokens or any(not t for t in tokens):
+        raise RedoxBalanceError(
+            f"Empty species on the {sideName} side of '{equation}'; "
+            "separate species with ' + ' (spaces around the plus)."
+        )
+
+    parsed: list[tuple[FormulaInfo, int]] = []
+    seen: set[str] = set()
+    for token in tokens:
+        match = _COEFF_TOKEN_PATTERN.match(token)
+        if match and match.group(2).strip():
+            coeff = int(match.group(1))
+            speciesText = match.group(2).strip()
+        elif match:
+            raise RedoxBalanceError(
+                f"'{token}' on the {sideName} side of '{equation}' has a "
+                "coefficient but no species."
+            )
+        else:
+            coeff = 1
+            speciesText = token
+
+        if coeff == 0:
+            raise RedoxBalanceError(
+                f"'{token}' on the {sideName} side of '{equation}' has "
+                "coefficient 0; drop the species from the equation "
+                "instead of writing 0."
+            )
+
+        info = parseFormula(speciesText)
+        if info.formula in _ELECTRON_SPECIES:
+            raise RedoxBalanceError(
+                f"'{speciesText}' on the {sideName} side must not be "
+                "listed in a proposed complete equation: a complete "
+                "equation has no free electrons.  Use "
+                "balanceHalfReaction / combineHalfReactions to work with "
+                "half-reactions."
+            )
+        if info.formula in seen:
+            raise RedoxBalanceError(
+                f"'{speciesText}' appears more than once on the "
+                f"{sideName} side of '{equation}'; combine the "
+                "coefficients instead."
+            )
+        seen.add(info.formula)
+        parsed.append((info, coeff))
+
+    return parsed
+
+
+def redoxBalanceVerdict(equation: str) -> RedoxBalanceVerdict:
+    """Classify a proposed (fully coefficiented) redox equation.
+
+    Answers the question "is this a possible solution to a skeleton
+    equation?" — useful when the skeleton has more than one atom- and
+    charge-balanced solution (e.g. ``MnO4^- + H2O2 + H+ -> ...``, where
+    peroxide can also disproportionate on its own) and
+    ``balanceSkeletonEquation`` refuses to pick one.
+
+    Args:
+        equation: proposed equation with explicit integer coefficients,
+            e.g. ``"2MnO4^- + 5H2O2 + 6H^+ -> 2Mn^2+ + 5O2 + 8H2O"``.
+            A missing coefficient means 1; species are separated by
+            ``+`` (with spaces), sides by ``->``, ``=>``, a Unicode
+            arrow or ``=``.
+
+    Returns:
+        One of:
+
+        - ``"not a solution"``: the atoms and/or the charge do not
+          balance (well-formed but wrong).
+        - ``"possible solution"``: atoms and charge balance, but this is
+          not *the* unique lowest-terms balance of the species as
+          written: either the species set admits several independent
+          balances (ambiguous skeleton), or the coefficients share a
+          common factor > 1 (the same reaction scaled up).
+        - ``"only solution"``: atoms and charge balance, the
+          coefficients are in lowest terms, and the species set as
+          written admits exactly one balance (up to scaling) — i.e.
+          ``balanceSkeletonEquation`` on the same equation would return
+          exactly this balance.
+
+    Raises:
+        RedoxBalanceError: on structural problems: no/wrong arrow,
+            empty species, a coefficient of 0, a coefficient without a
+            species, duplicated species, or free electrons (a complete
+            equation never has them).
+        FormulaParseError: if any species string is malformed.
+    """
+
+    parts = _ARROW_PATTERN.split(equation.strip())
+    if len(parts) != 2 or not parts[0] or not parts[1]:
+        raise RedoxBalanceError(
+            f"Could not split '{equation}' into two sides; separate the "
+            "sides with '->' (or '=>', a Unicode arrow, or '=')."
+        )
+
+    left = _parseProposedSide(parts[0], "left", equation)
+    right = _parseProposedSide(parts[1], "right", equation)
+
+    shared = (
+        {info.formula for info, _ in left}
+        & {info.formula for info, _ in right}
+    )
+    if shared:
+        raise RedoxBalanceError(
+            f"Species {sorted(shared)} appear on both sides of the "
+            f"arrow of '{equation}'; a balance never lists a species "
+            "twice."
+        )
+
+    infos = [info for info, _ in left] + [info for info, _ in right]
+    coeffs = [c for _, c in left] + [-c for _, c in right]
+
+    # 1) Atoms and charge must balance (all residuals zero).
+    elements = sorted({el for info in infos for el in info.elements})
+    for el in elements:
+        residual = sum(
+            c * info.atomCount(el) for info, c in zip(infos, coeffs)
+        )
+        if residual != 0:
+            return "not a solution"
+    chargeResidual = sum(c * info.charge for info, c in zip(infos, coeffs))
+    if chargeResidual != 0:
+        return "not a solution"
+
+    # 2) Lowest terms: a scaled-up copy of a balance is not "the" answer.
+    common = 0
+    for c in coeffs:
+        common = gcd(common, abs(c))
+    if common > 1:
+        return "possible solution"
+
+    # 3) Uniqueness: the proposal itself is a nullspace vector of the
+    # (element rows + charge row) x species matrix, so the balance is
+    # unique (up to scaling) exactly when that nullspace is 1-dimensional.
+    # H2O / H+ / OH- omitted from the proposal can never enlarge this
+    # nullspace (no subset of them is atom+charge balanced by itself),
+    # so no auxiliary-species phase is needed here.
+    rows = [
+        [Fraction(info.atomCount(el)) for info in infos] for el in elements
+    ]
+    rows.append([Fraction(info.charge) for info in infos])
+
+    if len(_nullspace(rows)) == 1:
+        return "only solution"
+    return "possible solution"
+
+
+def isBalancedRedox(equation: str) -> bool:
+    """Return True if a proposed equation is a valid redox balance.
+
+    Convenience wrapper around :func:`redoxBalanceVerdict`: True exactly
+    when the verdict is not ``"not a solution"``, i.e. when all atoms
+    and the charge balance with positive integer coefficients.  Use
+    :func:`redoxBalanceVerdict` when you also need to distinguish a
+    unique balance from merely one of several possible ones.
+
+    Example::
+
+        isBalancedRedox("2MnO4^- + 5H2O2 + 6H^+ -> 2Mn^2+ + 5O2 + 8H2O")
+        # -> True
+
+        isBalancedRedox("2H^+ + 2MnO4^- + H2O2 -> 2Mn^2+ + 3O2 + 5H2O")
+        # -> False
+
+    Raises:
+        RedoxBalanceError: on structural problems (see
+            :func:`redoxBalanceVerdict`).
+        FormulaParseError: if any species string is malformed.
+    """
+
+    return redoxBalanceVerdict(equation) != "not a solution"

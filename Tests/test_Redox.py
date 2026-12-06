@@ -18,6 +18,8 @@ from chemscripts.Redox import (
     balanceHalfReaction,
     balanceSkeletonEquation,
     combineHalfReactions,
+    isBalancedRedox,
+    redoxBalanceVerdict,
 )
 
 
@@ -502,3 +504,151 @@ def test_dataclasses_round_trip():
     # Rendering round-trips through the parser.
     reparsed = parseFormula("MnO4^-")
     assert reparsed.formula == "MnO4^-"
+
+
+# =============================================================
+# redoxBalanceVerdict / isBalancedRedox
+# =============================================================
+
+# The permanganate + peroxide skeleton: the linear system has a
+# 2-dimensional nullspace (the true redox balance plus independent
+# peroxide decomposition 2H2O2 -> O2 + 2H2O), so every member of the
+# family S1 + n*S2 below is a valid balance and none is "the" answer.
+_PEROXIDE_FAMILY = [
+    "2MnO4^- + 5H2O2 + 6H^+ -> 2Mn^2+ + 5O2 + 8H2O",
+    "2MnO4^- + 7H2O2 + 6H^+ -> 2Mn^2+ + 6O2 + 10H2O",
+    "2MnO4^- + 11H2O2 + 6H^+ -> 2Mn^2+ + 8O2 + 14H2O",
+]
+
+
+def test_verdict_possible_ambiguous_skeleton():
+    # Every member of the one-parameter balance family is atom+charge
+    # balanced, but none is uniquely determined by the species set.
+    for equation in _PEROXIDE_FAMILY:
+        assert redoxBalanceVerdict(equation) == "possible solution"
+        assert isBalancedRedox(equation) is True
+
+
+def test_verdict_only_solution():
+    # Unique balances (verified independently: balanceSkeletonEquation
+    # accepts each of these skeletons).
+    only = [
+        "MnO4^- + 5Fe^2+ + 8H^+ -> Mn^2+ + 5Fe^3+ + 4H2O",
+        "2H2O2 -> O2 + 2H2O",          # peroxide disproportionation alone
+        "CH4 + 2O2 -> CO2 + 2H2O",     # not even a redox-couple equation
+        "Zn + Cu^2+ -> Zn^2+ + Cu",    # no H2O / H+ needed at all
+    ]
+    for equation in only:
+        assert redoxBalanceVerdict(equation) == "only solution"
+        assert isBalancedRedox(equation) is True
+
+
+def test_verdict_only_solution_extreme_ray():
+    # The corner of the peroxide-skeleton solution cone where H2O2 drops
+    # out is, judged as its own equation, uniquely balanced.
+    equation = "4MnO4^- + 12H^+ -> 4Mn^2+ + 5O2 + 6H2O"
+    assert redoxBalanceVerdict(equation) == "only solution"
+
+
+def test_verdict_possible_not_lowest_terms():
+    # 2x the unique Mn/Fe balance: balanced, but not the canonical answer.
+    equation = "2MnO4^- + 10Fe^2+ + 16H^+ -> 2Mn^2+ + 10Fe^3+ + 8H2O"
+    assert redoxBalanceVerdict(equation) == "possible solution"
+    assert isBalancedRedox(equation) is True
+
+
+def test_verdict_not_a_solution():
+    # The made-up proposal from the original bug report: H, O and charge
+    # all fail.
+    assert (
+        redoxBalanceVerdict(
+            "2H^+ + 2MnO4^- + 1H2O2 -> 2Mn^2+ + 3O2 + 5H2O"
+        )
+        == "not a solution"
+    )
+    assert isBalancedRedox(
+        "2H^+ + 2MnO4^- + 1H2O2 -> 2Mn^2+ + 3O2 + 5H2O"
+    ) is False
+
+
+def test_verdict_not_a_solution_atom_mismatch():
+    assert (
+        redoxBalanceVerdict("H2 + O2 -> H2O") == "not a solution"
+    )
+
+
+def test_verdict_not_a_solution_charge_mismatch():
+    # Atoms balance (Fe: 1=1), charge does not (+2 left vs +3 right).
+    assert (
+        redoxBalanceVerdict("Fe^2+ -> Fe^3+") == "not a solution"
+    )
+
+
+def test_verdict_default_coefficient_is_one():
+    # No coefficients written: interpreted as 1 where that balances.
+    assert (
+        redoxBalanceVerdict("MnO4^- + 5Fe^2+ + 8H^+ -> Mn^2+ + 5Fe^3+ + 4H2O")
+        == "only solution"
+    )
+
+
+def test_verdict_agrees_with_balanceSkeletonEquation():
+    # For a unique balance, the proposal and the solver must agree
+    # species-for-species (the solver takes the coefficient-free
+    # skeleton of the same species).
+    equation = "MnO4^- + 5Fe^2+ + 8H^+ -> Mn^2+ + 5Fe^3+ + 4H2O"
+    assert redoxBalanceVerdict(equation) == "only solution"
+    solved = balanceSkeletonEquation("MnO4^- + Fe^2+ + H^+ -> Mn^2+ + Fe^3+ + H2O")
+    assert solved.left == {"MnO4^-": 1, "Fe^2+": 5, "H^+": 8}
+    assert solved.right == {"Mn^2+": 1, "Fe^3+": 5, "H2O": 4}
+
+
+def test_verdict_ambiguous_skeleton_is_rejected_by_solver():
+    # The family members balance, yet the skeleton itself has no unique
+    # balance -- exactly the case the verdict function exists for.
+    with pytest.raises(RedoxBalanceError, match="unique balance"):
+        balanceSkeletonEquation("MnO4^- + H2O2 + H^+ -> Mn^2+ + O2 + H2O")
+
+
+def test_verdict_rejects_free_electrons():
+    with pytest.raises(RedoxBalanceError, match="free electrons"):
+        redoxBalanceVerdict("MnO4^- + 8H^+ + 5e^- -> Mn^2+ + 4H2O")
+
+
+def test_verdict_rejects_species_on_both_sides():
+    with pytest.raises(RedoxBalanceError, match="both sides"):
+        redoxBalanceVerdict("2H2O2 -> O2 + H2O2")
+
+
+def test_verdict_rejects_duplicated_species():
+    with pytest.raises(RedoxBalanceError, match="more than once"):
+        redoxBalanceVerdict("H2 + H2 + O2 -> 2H2O")
+
+
+def test_verdict_rejects_zero_coefficient():
+    with pytest.raises(RedoxBalanceError, match="coefficient 0"):
+        redoxBalanceVerdict("0H2O2 -> O2 + 2H2O")
+
+
+def test_verdict_rejects_coefficient_without_species():
+    with pytest.raises(RedoxBalanceError, match="no species"):
+        redoxBalanceVerdict("2H2O2 + 2 -> O2 + 2H2O")
+
+
+def test_verdict_rejects_missing_arrow():
+    with pytest.raises(RedoxBalanceError, match="two sides"):
+        redoxBalanceVerdict("2H2O2 + O2")
+
+
+def test_verdict_rejects_malformed_species():
+    with pytest.raises(FormulaParseError):
+        redoxBalanceVerdict("2.5H2O2 -> O2 + 2H2O")
+
+
+def test_verdict_alternative_arrows():
+    assert (
+        redoxBalanceVerdict("2H2O2 = O2 + 2H2O") == "only solution"
+    )
+    assert (
+        redoxBalanceVerdict("2H2O2 => O2 + 2H2O") == "only solution"
+    )

@@ -103,9 +103,12 @@ from .Redox import (
     BalancedEquation,
     HalfReaction,
     RedoxBalanceError,
+    RedoxBalanceVerdict,
     balanceHalfReaction,
     balanceSkeletonEquation,
     combineHalfReactions,
+    isBalancedRedox,
+    redoxBalanceVerdict,
 )
 from .Solubility import (
     SaltSolubility,
@@ -225,9 +228,12 @@ __all__ = [
     "BalancedEquation",
     "HalfReaction",
     "RedoxBalanceError",
+    "RedoxBalanceVerdict",
     "balanceHalfReaction",
     "balanceSkeletonEquation",
     "combineHalfReactions",
+    "isBalancedRedox",
+    "redoxBalanceVerdict",
     # Solubility
     "SaltSolubility",
     "SolubilityError",
