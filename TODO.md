@@ -1,6 +1,18 @@
 # TODO
 
 ## Done
+- [x] ElectronConfig.py — ion support on top of the neutral ground states:
+      electronConfiguration now accepts ion strings in the package charge
+      notation ("Fe^2+", "Fe^{3+}", "Cl-") parsed via ChemFormula; cations
+      lose electrons from the outside in, one period group at a time
+      (highest n, then highest l within a group), so ns empties before
+      (n-1)d for transition metals and the 4f/5f valence electrons leave
+      before the (n+1)p core (Eu^3+ = [Xe]4f^6, Fe^3+ = 3d^5, Pb^2+ keeps
+      its 6s^2 pair); anions gain electrons in Aufbau order into the first
+      subshells with free capacity (Cl- = argon configuration). Fail-hard
+      checks for charges beyond the electron count or subshell capacity;
+      noble-gas shorthand notation is still a planned extension. Ion tests
+      brought the suite from 67 to 110 tests in Tests/test_ElectronConfig.py
 - [x] ElectronConfig.py — ground-state electron configurations of neutral
       atoms: electronConfiguration accepts an element symbol (case-sensitive)
       or atomic number (1-118) and returns the full configuration in filling
@@ -83,9 +95,7 @@
       times ([Cu(NH3)4]SO4), with Tests/test_MolarMass.py (30 tests)
 
 ## Next candidates
-- [ ] ElectronConfig.py extensions: ion configurations (cation/anion
-      electron counts off the neutral ground state, isoelectronic series)
-      and noble-gas shorthand output (e.g. "[Ar] 4s^2 3d^6")
+- [ ] ElectronConfig.py — noble-gas shorthand output (e.g. "[Ar] 4s^2 3d^6")
 - [ ] OrganicStructures.py — trivial-name alias database (e.g.
       OrganicTrivialNames.json consulted before OPSIN): OPSIN only knows
       systematic names + a curated retained-name list, so drug/trivial names

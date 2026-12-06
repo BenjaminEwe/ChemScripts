@@ -1,31 +1,46 @@
 """
-ElectronConfig.py — ground-state electron configurations of neutral atoms
-(OpenStax Chemistry 2e, Chapter 6).
+ElectronConfig.py — ground-state electron configurations of atoms and
+simple ions (OpenStax Chemistry 2e, Chapter 6).
 
 Provides:
 
 - ``electronConfiguration``  the ground-state electron configuration of a
-                             neutral atom, formatted like
+                             neutral atom or simple ion, formatted like
                              ``"1s^2 2s^2 2p^6"``.
 - ``ELEMENT_SYMBOLS``        the loaded element database (element symbol ->
                              atomic number, Z = 1..118).
 
-The atom is specified either by its element symbol (``"Fe"``) or its atomic
-number (``26``).  Electrons are filled in Aufbau (Madelung) order
+The species is specified either by its element symbol (``"Fe"``) or its
+atomic number (``26``) for neutral atoms, or by an ion string in the
+package's charge notation (``"Fe^2+"``, ``"Cl-"``, ``"O^2-"``).
+
+Neutral atoms are filled in Aufbau (Madelung) order
 
     1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p 7s 5f 6d 7p
 
 and the known ground-state exceptions to that order (Cr, Cu, Nb, Mo, Ru, Rh,
 Pd, Ag, La, Ce, Gd, Pt, Au, Ac, Th, Pa, U, Np, Cm, Lr) are applied on top, so
 ``electronConfiguration("Cr")`` correctly returns
-``"1s^2 2s^2 2p^6 3s^2 3p^6 3d^5 4s^1"`` rather than the naive ``...3d^4
+``"1s^2 2s^2 2p^6 3s^2 3p^6 4s^1 3d^5"`` rather than the naive ``...3d^4
 4s^2``.
+
+Ions are built from the neutral atom's ground-state configuration, as in the
+textbook treatment:
+
+- **Cations** lose electrons from the outside in, one period group
+  (``ns``, ``(n-2)f``, ``(n-1)d``, ``np``) at a time, highest ``n`` and
+  highest angular momentum first.  Transition-metal cations therefore empty
+  ``ns`` before ``(n-1)d`` — ``electronConfiguration("Fe^3+")`` is the
+  neutral configuration with the two 4s electrons and one 3d electron
+  removed (``... 3d^5``) — and lanthanide/actinide cations empty
+  ``6s``/``5d``/``4f`` before the ``5p`` core (Eu^3+ is ``[Xe]4f^6``).
+- **Anions** gain electrons in the Aufbau order, into the first subshells
+  with free capacity: ``electronConfiguration("Cl-")`` adds one electron to
+  3p, giving the argon configuration.
 
 Configurations are written in filling order (e.g. iron's ``4s`` before its
 ``3d``), which is the convention used when writing full configurations by
 hand.
-
-Only neutral atoms are supported for now; ions are a planned extension.
 
 Everything fails hard with a descriptive ``ElectronConfigError`` on invalid
 input (guideline 1).
@@ -35,6 +50,8 @@ from __future__ import annotations
 
 import json
 import os
+
+from .ChemFormula import FormulaParseError, parseFormula
 
 # =============================================================
 # Element symbol database
@@ -59,12 +76,19 @@ class ElectronConfigError(ValueError):
     """Raised when an electron configuration cannot be produced."""
 
 
-def _atomicNumberFromElement(element) -> int:
-    """Resolve an element symbol (str) or atomic number (int) to Z."""
+def _resolveSpecies(element) -> tuple[int, int]:
+    """
+    Resolve the ``element`` argument to ``(atomicNumber, charge)``.
+
+    Accepts an atomic number (int, neutral atom) or a species string: a bare
+    element symbol (``"Fe"``, case-sensitive) or an element symbol with a
+    charge in the package's notation (``"Fe^2+"``, ``"Fe^{3+}"``, ``"Cl-"``),
+    as parsed by ``ChemFormula.parseFormula``.
+    """
 
     if isinstance(element, bool):
         raise ElectronConfigError(
-            "Element must be an element symbol string or an atomic number, "
+            "Element must be an atomic number (int) or a species string, "
             f"got a bool ({element!r})."
         )
 
@@ -74,32 +98,64 @@ def _atomicNumberFromElement(element) -> int:
                 f"Atomic number must be between 1 and {_MAX_ATOMIC_NUMBER}, "
                 f"got {element}."
             )
-        return element
+        return element, 0
 
     if isinstance(element, str):
         symbol = element.strip()
-        if symbol in ELEMENT_SYMBOLS:
-            return ELEMENT_SYMBOLS[symbol]
-
-        # Suggest the properly capitalised symbol when only the case differs,
-        # and the atomic number when a bare number was passed as a string.
-        casingHint = ""
-        for known in ELEMENT_SYMBOLS:
-            if known.lower() == symbol.lower():
-                casingHint = f" Element symbols are case-sensitive: '{known}'."
-                break
-        numericHint = ""
         if symbol.isdigit():
-            numericHint = (
-                " To specify an atom by atomic number, pass it as an int, "
-                "not a string."
+            raise ElectronConfigError(
+                f"Got the numeric string {element!r}. To specify a neutral "
+                "atom by atomic number, pass it as an int, not a string; "
+                "ion charges are written as e.g. 'Fe^2+', not 'Fe 2'."
             )
-        raise ElectronConfigError(
-            f"Unknown element symbol {element!r}.{casingHint}{numericHint}"
-        )
+
+        try:
+            formula = parseFormula(symbol)
+        except FormulaParseError as exc:
+            # A lowercase symbol never parses; suggest the correct casing.
+            for known in ELEMENT_SYMBOLS:
+                if symbol.lower() == known.lower():
+                    raise ElectronConfigError(
+                        f"Unknown element symbol {element!r}. Element "
+                        f"symbols are case-sensitive: '{known}'."
+                    ) from exc
+            raise ElectronConfigError(
+                f"Cannot parse species {element!r}: {exc}"
+            ) from exc
+
+        if len(formula.elements) != 1:
+            names = ", ".join(sorted(formula.elements))
+            raise ElectronConfigError(
+                f"Electron configurations are only defined for single atoms "
+                f"and simple ions, but {element!r} contains the elements: "
+                f"{names}."
+            )
+        (symbol, count), = formula.elements.items()
+        if count != 1:
+            raise ElectronConfigError(
+                f"Electron configurations are only defined for single atoms "
+                f"and simple ions, but {element!r} contains {count} {symbol} "
+                "atoms."
+            )
+
+        if symbol not in ELEMENT_SYMBOLS:
+            # Suggest the properly capitalised symbol when only the case
+            # differs.
+            casingHint = ""
+            for known in ELEMENT_SYMBOLS:
+                if known.lower() == symbol.lower():
+                    casingHint = (
+                        f" Element symbols are case-sensitive: '{known}'."
+                    )
+                    break
+            raise ElectronConfigError(
+                f"Unknown element symbol {element!r}.{casingHint}"
+            )
+
+        return ELEMENT_SYMBOLS[symbol], formula.charge
 
     raise ElectronConfigError(
-        "Element must be an element symbol string or an atomic number, got "
+        "Element must be an atomic number (int) or a species string, got "
         f"{type(element).__name__} ({element!r})."
     )
 
@@ -208,6 +264,110 @@ def _groundStateCounts(atomicNumber: int) -> list[int]:
     return counts
 
 
+def _removalSequence() -> list[int]:
+    """
+    Indices into ``_FILL_ORDER`` giving the order in which cations lose
+    electrons (first removed first).
+
+    The Aufbau sequence falls into period groups, each starting at an
+    ``ns`` subshell (``1s`` / ``2s 2p`` / ``3s 3p`` / ``4s 3d 4p`` /
+    ``5s 4d 5p`` / ``6s 4f 5d 6p`` / ``7s 5f 6d 7p``).  Ions are stripped
+    group by group from the outside in, and within a group by descending
+    principal quantum number, then descending angular momentum.  This
+    empties ``ns`` before ``(n-1)d`` for transition metals and keeps the
+    ``4f``/``5f`` valence electrons ahead of the ``(n+1)p`` core (Eu^3+ is
+    ``[Xe]4f^6``, not ``5p^5 4f^7``).
+    """
+
+    groups: list[list[int]] = []
+    for index, (_n, l, _capacity) in enumerate(_FILL_ORDER):
+        if l == "s":
+            groups.append([index])
+        else:
+            groups[-1].append(index)
+
+    sequence: list[int] = []
+    for group in reversed(groups):
+        sequence.extend(
+            sorted(
+                group,
+                key=lambda index: (
+                    -_FILL_ORDER[index][0],
+                    -"spdf".index(_FILL_ORDER[index][1]),
+                ),
+            )
+        )
+    return sequence
+
+
+def _ionCounts(
+    neutralCounts: list[int], atomicNumber: int, charge: int
+) -> list[int]:
+    """
+    Adjust a neutral atom's subshell counts for an ion charge.
+
+    Cations lose electrons in ``_removalSequence`` order (outermost period
+    group first, ``ns`` before ``(n-1)d``, ``nf`` before the ``(n+1)p``
+    core).  Anions gain electrons in Aufbau order, into the first subshells
+    with free capacity.
+
+    Fails hard if electrons would have to be removed that the atom does not
+    have, or added beyond the capacity of the known subshells (would
+    otherwise indicate a bug here, not bad user input).
+    """
+
+    counts = list(neutralCounts)
+    electronCount = sum(counts)
+
+    if charge > 0:
+        if charge > electronCount:
+            raise ElectronConfigError(
+                f"Cannot remove {charge} electrons from atomic number "
+                f"{atomicNumber}: it only has {electronCount}."
+            )
+
+        remaining = charge
+        for index in _removalSequence():
+            if remaining <= 0:
+                break
+            removed = min(counts[index], remaining)
+            counts[index] -= removed
+            remaining -= removed
+
+        if remaining != 0:
+            raise ElectronConfigError(
+                f"Internal error: could not remove {charge} electrons from "
+                f"atomic number {atomicNumber} ({remaining} left over)."
+            )
+
+    elif charge < 0:
+        total = electronCount - charge
+        capacity = sum(cap for _n, _l, cap in _FILL_ORDER)
+        if total > capacity:
+            raise ElectronConfigError(
+                f"Cannot add {-charge} electrons to atomic number "
+                f"{atomicNumber}: the known subshells only hold {capacity} "
+                f"in total, but {total} would be needed."
+            )
+
+        remaining = -charge
+        for index, (_n, _l, cap) in enumerate(_FILL_ORDER):
+            if remaining <= 0:
+                break
+            free = cap - counts[index]
+            added = min(free, remaining)
+            counts[index] += added
+            remaining -= added
+
+        if remaining != 0:
+            raise ElectronConfigError(
+                f"Internal error: could not place {-charge} extra electrons "
+                f"on atomic number {atomicNumber} ({remaining} left over)."
+            )
+
+    return counts
+
+
 # =============================================================
 # Public API
 # =============================================================
@@ -215,20 +375,29 @@ def _groundStateCounts(atomicNumber: int) -> list[int]:
 
 def electronConfiguration(element) -> str:
     """
-    Ground-state electron configuration of a neutral atom.
+    Ground-state electron configuration of a neutral atom or simple ion.
 
     Args:
-        element: The atom to configure, either its element symbol
-            (``"Fe"``, case-sensitive) or its atomic number (``26``).
+        element: The species to configure:
+
+            - an atomic number (``int``, 1..118) for the neutral atom;
+            - an element symbol (``"Fe"``, case-sensitive) for the neutral
+              atom;
+            - an ion string in the package's charge notation (``"Fe^2+"``,
+              ``"Fe^{3+}"``, ``"Cl-"``) for a simple ion.
 
     Returns:
         The configuration as a string in filling order with caret
         superscripts, e.g. ``"1s^2 2s^2 2p^6"`` for neon.  Subshells left
-        empty by ground-state exceptions (e.g. palladium's 5s) are omitted.
+        empty by ground-state exceptions (e.g. palladium's 5s) or fully
+        stripped by ionisation (e.g. the 4s of Fe^3+) are omitted; a bare
+        nucleus with no electrons left (``"H^+"``) yields ``""``.
 
     Raises:
         ElectronConfigError: if ``element`` is not an int in 1..118 or a
-            recognised element symbol.
+            parseable single-element species string, if the element is
+            unknown, or if the charge asks for more electrons than can be
+            removed from / added to the atom.
 
     Examples:
         >>> electronConfiguration("Ne")
@@ -236,11 +405,16 @@ def electronConfiguration(element) -> str:
         >>> electronConfiguration(26)
         '1s^2 2s^2 2p^6 3s^2 3p^6 4s^2 3d^6'
         >>> electronConfiguration("Cr")
-        '1s^2 2s^2 2p^6 3s^2 3p^6 3d^5 4s^1'
+        '1s^2 2s^2 2p^6 3s^2 3p^6 4s^1 3d^5'
+        >>> electronConfiguration("Fe^3+")
+        '1s^2 2s^2 2p^6 3s^2 3p^6 3d^5'
+        >>> electronConfiguration("Cl-")
+        '1s^2 2s^2 2p^6 3s^2 3p^6'
     """
 
-    atomicNumber = _atomicNumberFromElement(element)
-    counts = _groundStateCounts(atomicNumber)
+    atomicNumber, charge = _resolveSpecies(element)
+    neutralCounts = _groundStateCounts(atomicNumber)
+    counts = _ionCounts(neutralCounts, atomicNumber, charge)
 
     parts = [
         f"{n}{l}^{count}"
