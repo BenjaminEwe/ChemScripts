@@ -1,6 +1,17 @@
 # TODO
 
 ## Done
+- [x] ElectronConfig.py — ground-state electron configurations of neutral
+      atoms: electronConfiguration accepts an element symbol (case-sensitive)
+      or atomic number (1-118) and returns the full configuration in filling
+      order ("1s^2 2s^2 2p^6 3s^2 3p^6 4s^2 3d^6" for Fe), filling by the
+      Aufbau/Madelung order and applying the 20 experimentally observed
+      ground-state exceptions (Cr, Cu, Nb, Mo, Ru, Rh, Pd, Ag, La, Ce, Gd,
+      Pt, Au, Ac, Th, Pa, U, Np, Cm, Lr) with emptied subshells omitted;
+      ElementSymbols.json (symbol -> Z) backs the lookup; fail-hard
+      ElectronConfigError with case/number hints on bad input; ions and
+      noble-gas shorthand notation are planned extensions. With
+      Tests/test_ElectronConfig.py (67 tests)
 - [x] Solubility.py — salt solubility classification per the OpenStax
       Chemistry 2e solubility guidelines (Table 4.1): splits a neutral
       salt formula into cation + anion by charge balancing against
@@ -72,6 +83,9 @@
       times ([Cu(NH3)4]SO4), with Tests/test_MolarMass.py (30 tests)
 
 ## Next candidates
+- [ ] ElectronConfig.py extensions: ion configurations (cation/anion
+      electron counts off the neutral ground state, isoelectronic series)
+      and noble-gas shorthand output (e.g. "[Ar] 4s^2 3d^6")
 - [ ] OrganicStructures.py — trivial-name alias database (e.g.
       OrganicTrivialNames.json consulted before OPSIN): OPSIN only knows
       systematic names + a curated retained-name list, so drug/trivial names

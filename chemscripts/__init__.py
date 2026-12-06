@@ -52,6 +52,7 @@ from .CoordinationComplex import (
     spectrochemicalSeries,
 )
 from .DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
+from .ElectronConfig import ELEMENT_SYMBOLS, ElectronConfigError, electronConfiguration
 from .Electrochemistry import (
     AgentRanking,
     ElectrochemistryError,
@@ -176,6 +177,10 @@ __all__ = [
     # DatabaseLoader
     "loadJsonDatabase",
     "validateNewRegistryKey",
+    # ElectronConfig
+    "ELEMENT_SYMBOLS",
+    "ElectronConfigError",
+    "electronConfiguration",
     # Electrochemistry
     "AgentRanking",
     "ElectrochemistryError",
