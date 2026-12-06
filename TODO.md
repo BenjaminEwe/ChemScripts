@@ -1,6 +1,22 @@
 # TODO
 
 ## Done
+- [x] LewisStructures.py — Lewis-structure construction and ASCII drawing
+      from a formula string ("ICl2^-", "SO4^2-", "HNO3", "XeF4", ...):
+      textbook algorithm (OpenStax ch. 8) — valence-electron count from
+      ValenceElectrons.json (main-group, per-call overrides), star
+      skeleton around the least-electronegative non-H element, terminal
+      octets, lone-pair -> multiple-bond promotion for a deficient
+      central octet, formal-charge minimisation for period-3+ central
+      atoms, oxyacid H placement resolved by trying terminal-first vs
+      central-first candidates and keeping the smaller total formal
+      charge (CH2O vs H2SO4 both come out right); ASCII renderer with
+      lone-pair dots, single/double/triple bond glyphs, formal-charge
+      superscripts, VSEPR class + geometry, resonance and
+      hypervalent/electron-deficient notes; monatomic ions supported;
+      fail-hard LewisStructureError for odd electrons, chain topologies,
+      transition metals and octet violations. With
+      Tests/test_LewisStructures.py (67 tests)
 - [x] MolarMass.py — particleCount: protons and electrons in a species
       (protons = sum of atomic numbers over the formula, electrons =
       protons - charge, so charged molecules/polyatomic ions work:

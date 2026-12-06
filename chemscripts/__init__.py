@@ -89,6 +89,13 @@ from .GasLaws import (
     vanDerWaalsPressure,
     vanDerWaalsPressureByGasName,
 )
+from .LewisStructures import (
+    LewisAtom,
+    LewisStructure,
+    LewisStructureError,
+    drawLewisStructure,
+    printLewisStructure,
+)
 from .MolarMass import (
     ATOMIC_MASSES,
     MolarMassError,
@@ -222,6 +229,12 @@ __all__ = [
     "totalPressureFromPartialPressures",
     "vanDerWaalsPressure",
     "vanDerWaalsPressureByGasName",
+    # LewisStructures
+    "LewisAtom",
+    "LewisStructure",
+    "LewisStructureError",
+    "drawLewisStructure",
+    "printLewisStructure",
     # MolarMass
     "ATOMIC_MASSES",
     "MolarMassError",
