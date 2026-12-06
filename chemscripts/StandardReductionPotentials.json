@@ -1,0 +1,247 @@
+{
+  "Li+/Li": {
+    "oxidized": "Li^+",
+    "reduced": "Li",
+    "potential": -3.04
+  },
+  "K+/K": {
+    "oxidized": "K^+",
+    "reduced": "K",
+    "potential": -2.931
+  },
+  "Rb+/Rb": {
+    "oxidized": "Rb^+",
+    "reduced": "Rb",
+    "potential": -2.98
+  },
+  "Ba2+/Ba": {
+    "oxidized": "Ba^2+",
+    "reduced": "Ba",
+    "potential": -2.912
+  },
+  "Ra2+/Ra": {
+    "oxidized": "Ra^2+",
+    "reduced": "Ra",
+    "potential": -2.92
+  },
+  "Sr2+/Sr": {
+    "oxidized": "Sr^2+",
+    "reduced": "Sr",
+    "potential": -2.89
+  },
+  "Ca2+/Ca": {
+    "oxidized": "Ca^2+",
+    "reduced": "Ca",
+    "potential": -2.868
+  },
+  "Na+/Na": {
+    "oxidized": "Na^+",
+    "reduced": "Na",
+    "potential": -2.71
+  },
+  "Mg2+/Mg": {
+    "oxidized": "Mg^2+",
+    "reduced": "Mg",
+    "potential": -2.372
+  },
+  "Al3+/Al": {
+    "oxidized": "Al^3+",
+    "reduced": "Al",
+    "potential": -1.662
+  },
+  "Mn2+/Mn": {
+    "oxidized": "Mn^2+",
+    "reduced": "Mn",
+    "potential": -1.185
+  },
+  "Cr2+/Cr": {
+    "oxidized": "Cr^2+",
+    "reduced": "Cr",
+    "potential": -0.913
+  },
+  "Zn2+/Zn": {
+    "oxidized": "Zn^2+",
+    "reduced": "Zn",
+    "potential": -0.7618
+  },
+  "Cr3+/Cr": {
+    "oxidized": "Cr^3+",
+    "reduced": "Cr",
+    "potential": -0.744
+  },
+  "Fe2+/Fe": {
+    "oxidized": "Fe^2+",
+    "reduced": "Fe",
+    "potential": -0.447
+  },
+  "Cr3+/Cr2+": {
+    "oxidized": "Cr^3+",
+    "reduced": "Cr^2+",
+    "potential": -0.407
+  },
+  "Cd2+/Cd": {
+    "oxidized": "Cd^2+",
+    "reduced": "Cd",
+    "potential": -0.403
+  },
+  "Co2+/Co": {
+    "oxidized": "Co^2+",
+    "reduced": "Co",
+    "potential": -0.28
+  },
+  "Ni2+/Ni": {
+    "oxidized": "Ni^2+",
+    "reduced": "Ni",
+    "potential": -0.257
+  },
+  "Sn2+/Sn": {
+    "oxidized": "Sn^2+",
+    "reduced": "Sn",
+    "potential": -0.1375
+  },
+  "Pb2+/Pb": {
+    "oxidized": "Pb^2+",
+    "reduced": "Pb",
+    "potential": -0.1262
+  },
+  "Pt2+/Pt": {
+    "oxidized": "Pt^2+",
+    "reduced": "Pt",
+    "potential": 1.2
+  },
+  "H+/H2": {
+    "oxidized": "H^+",
+    "reduced": "H2",
+    "potential": 0.0,
+    "note": "standard hydrogen electrode, E-by-definition = 0.000 V"
+  },
+  "S/H2S": {
+    "oxidized": "S",
+    "reduced": "H2S",
+    "potential": 0.142
+  },
+  "Sn4+/Sn2+": {
+    "oxidized": "Sn^4+",
+    "reduced": "Sn^2+",
+    "potential": 0.151
+  },
+  "Cu2+/Cu+": {
+    "oxidized": "Cu^2+",
+    "reduced": "Cu^+",
+    "potential": 0.153
+  },
+  "Cu2+/Cu": {
+    "oxidized": "Cu^2+",
+    "reduced": "Cu",
+    "potential": 0.337
+  },
+  "Cu+/Cu": {
+    "oxidized": "Cu^+",
+    "reduced": "Cu",
+    "potential": 0.521
+  },
+  "I2/I-": {
+    "oxidized": "I2",
+    "reduced": "I^-",
+    "potential": 0.5355
+  },
+  "MnO4-/MnO2": {
+    "oxidized": "MnO4^-",
+    "reduced": "MnO2",
+    "potential": 0.558,
+    "note": "basic solution: MnO4^- + 2H2O + 3e^- -> MnO2 + 4OH^-"
+  },
+  "O2/H2O2": {
+    "oxidized": "O2",
+    "reduced": "H2O2",
+    "potential": 0.695
+  },
+  "Fe3+/Fe2+": {
+    "oxidized": "Fe^3+",
+    "reduced": "Fe^2+",
+    "potential": 0.771
+  },
+  "Hg2^2+/Hg": {
+    "oxidized": "Hg2^2+",
+    "reduced": "Hg",
+    "potential": 0.7973
+  },
+  "Ag+/Ag": {
+    "oxidized": "Ag^+",
+    "reduced": "Ag",
+    "potential": 0.7996
+  },
+  "Hg2+/Hg": {
+    "oxidized": "Hg^2+",
+    "reduced": "Hg",
+    "potential": 0.851
+  },
+  "ClO-/Cl-": {
+    "oxidized": "ClO^-",
+    "reduced": "Cl^-",
+    "potential": 0.89,
+    "note": "basic solution: ClO^- + H2O + 2e^- -> Cl^- + 2OH^-"
+  },
+  "NO3-/NO": {
+    "oxidized": "NO3^-",
+    "reduced": "NO",
+    "potential": 0.957
+  },
+  "Br2/Br-": {
+    "oxidized": "Br2",
+    "reduced": "Br^-",
+    "potential": 1.0873,
+    "note": "Br2 in aqueous solution"
+  },
+  "MnO2/Mn2+": {
+    "oxidized": "MnO2",
+    "reduced": "Mn^2+",
+    "potential": 1.21
+  },
+  "O2/H2O": {
+    "oxidized": "O2",
+    "reduced": "H2O",
+    "potential": 1.229
+  },
+  "Cr2O7^2-/Cr3+": {
+    "oxidized": "Cr2O7^2-",
+    "reduced": "Cr^3+",
+    "potential": 1.232
+  },
+  "Cl2/Cl-": {
+    "oxidized": "Cl2",
+    "reduced": "Cl^-",
+    "potential": 1.35827
+  },
+  "Au3+/Au": {
+    "oxidized": "Au^3+",
+    "reduced": "Au",
+    "potential": 1.498
+  },
+  "MnO4-/Mn2+": {
+    "oxidized": "MnO4^-",
+    "reduced": "Mn^2+",
+    "potential": 1.507
+  },
+  "Ce4+/Ce3+": {
+    "oxidized": "Ce^4+",
+    "reduced": "Ce^3+",
+    "potential": 1.61
+  },
+  "H2O2/H2O": {
+    "oxidized": "H2O2",
+    "reduced": "H2O",
+    "potential": 1.776
+  },
+  "Co3+/Co2+": {
+    "oxidized": "Co^3+",
+    "reduced": "Co^2+",
+    "potential": 1.83,
+    "note": "value measured in 2 M H2SO4"
+  },
+  "F2/F-": {
+    "oxidized": "F2",
+    "reduced": "F^-",
+    "potential": 2.866
+  }
+}

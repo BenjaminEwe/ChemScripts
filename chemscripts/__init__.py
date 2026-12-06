@@ -52,6 +52,20 @@ from .CoordinationComplex import (
     spectrochemicalSeries,
 )
 from .DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
+from .Electrochemistry import (
+    AgentRanking,
+    ElectrochemistryError,
+    NonAgent,
+    RankedAgent,
+    RedoxCouple,
+    REDOX_COUPLES,
+    createCustomCouple,
+    loadCoupleDatabase,
+    oxidizingAgents,
+    rankOxidizingAgents,
+    rankReducingAgents,
+    reducingAgents,
+)
 from .GasLaws import (
     GAS_CONSTANT_J,
     GAS_CONSTANT_LATM,
@@ -159,6 +173,19 @@ __all__ = [
     # DatabaseLoader
     "loadJsonDatabase",
     "validateNewRegistryKey",
+    # Electrochemistry
+    "AgentRanking",
+    "ElectrochemistryError",
+    "NonAgent",
+    "RankedAgent",
+    "RedoxCouple",
+    "REDOX_COUPLES",
+    "createCustomCouple",
+    "loadCoupleDatabase",
+    "oxidizingAgents",
+    "rankOxidizingAgents",
+    "rankReducingAgents",
+    "reducingAgents",
     # GasLaws
     "GAS_CONSTANT_J",
     "GAS_CONSTANT_LATM",

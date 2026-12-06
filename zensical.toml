@@ -30,6 +30,7 @@ nav = [
   ] },
   { "Redox" = [
     { "Redox balancing" = "subjects/redoxBalancing.md" },
+    { "Agent strength (E°)" = "subjects/agentStrength.md" },
   ] },
   { "Stoichiometry" = [
     { "Molar mass from a formula" = "subjects/molarMass.md" },

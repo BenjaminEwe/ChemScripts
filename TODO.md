@@ -46,6 +46,21 @@
       bookkeeping, acidic->basic conversion, and one-step skeleton
       balancing via exact integer nullspace (H2O / H+ / OH- inserted
       automatically), with Tests/test_Redox.py (57 tests)
+- [x] Electrochemistry.py — redox agent strength ranking: given a list of
+      species (atoms/ions), rankReducingAgents / rankOxidizingAgents classify
+      each one against StandardReductionPotentials.json (48 couples, E°
+      values from the OpenStax Chemistry 2e appendix "Standard Electrode
+      (Half-Cell) Potentials", electron counts and display half-reactions
+      derived by balancing) and rank the species that can act in the
+      requested role by their standard reduction potential (more negative
+      E° = stronger reducing agent, more positive = stronger oxidizing
+      agent), reporting the rest with a one-sentence reason (oxidized form
+      of a known couple / unknown); multi-couple species (Fe^2+, Sn^2+,
+      H2O2) rank via the couple in which the role is actually played;
+      createCustomCouple registers session couples (validated by
+      balancing, direction-checked, duplicates rejected) and
+      loadCoupleDatabase accepts replacement databases. With
+      Tests/test_Electrochemistry.py (41 tests)
 - [x] MolarMass.py — molar mass in g/mol from a formula string
       ("C8H10N4O2", "Pu(NO3)2"), reusing the Redox formula parser, with
       AtomicMasses.json (IUPAC 2021 standard atomic weights; longest-lived
@@ -80,7 +95,8 @@
       point depression, osmotic pressure; needs a MolalFreezingBoilingConstants.json
 - [ ] Kinetics (Chapter 12): integrated rate laws for zero/first/second order,
       Arrhenius equation, half-life
-- [ ] Electrochemistry (Chapter 17): standard cell potentials from a
-      StandardReductionPotentials.json, Nernst equation, equilibrium constants
-      from cell potential
+- [ ] Electrochemistry (Chapter 17), building on the StandardReductionPotentials
+      couples in Electrochemistry.py: standard cell potentials
+      (E°cell = E°cathode - E°anode) from half-reactions, spontaneity
+      checks, equilibrium constants from cell potential, Nernst equation
 - [ ] Package everything into a single importable package (guideline 9)
