@@ -47,6 +47,14 @@
       times ([Cu(NH3)4]SO4), with Tests/test_MolarMass.py (30 tests)
 
 ## Next candidates
+- [ ] OrganicStructures.py — trivial-name alias database (e.g.
+      OrganicTrivialNames.json consulted before OPSIN): OPSIN only knows
+      systematic names + a curated retained-name list, so drug/trivial names
+      like "cocaine", "aspirin", "Benzoylmethylecgonine" (trivial parent
+      "ecgonine" unrecognized) fail — and "cocaine" can even silently parse
+      to garbage (C#C) when the tokenizer chops it into element symbols.
+      Also add a retry guard for a flaky py2opsin Windows PermissionError
+      on its temp input file
 - [ ] Oxidation-state assignment: compute oxidation numbers per element in a
       species (needed to report electronsTransferred for skeleton-balanced
       equations and as groundwork for electrochemistry)
