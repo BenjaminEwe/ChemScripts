@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
+from .DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
 
 
 # =============================================================

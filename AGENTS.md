@@ -5,11 +5,12 @@
 Create a set of python functions which simplify the completion of exercises relevant to the curriculum of `OpenStax Chemistry 2e`. Skip chapter 18 and chapter 21
 
 ## Layout
-The module and database files stay flat in the repo root (`*.py` modules next to the `*.json` databases they load via `Path(__file__).parent`). Keep that layout: `Tests/` for pytest files, `docs/` for the Zensical site, `Reports/` for the generated pytest HTML report (gitignored), and `reference/` for the large source PDFs. Do not add new loose files to the root; new data files belong next to the module that loads them, and new top-level dirs only when a clear category emerges.
+
+All library code lives in the `chemscripts/` package (`chemscripts/*.py` modules next to the `*.json` databases they load via `Path(__file__).parent`; `chemscripts/__init__.py` re-exports the public API). The package is consumed via an editable install (`pip install -e .`), so imports elsewhere use `from chemscripts import ...` / `from chemscripts.Module import ...`. Keep that layout: `Tests/` for pytest files, `docs/` for the Zensical site, `Reports/` for the generated pytest HTML report (gitignored), and `reference/` for the large source PDFs. Do not add new loose files to the root; new data files belong next to the module that loads them (inside `chemscripts/`, and listed in `[tool.setuptools.package-data]` when new extensions beyond `.json` appear), and new top-level dirs only when a clear category emerges. When adding a new public module, add its public names to `chemscripts/__init__.py`.
 
 ## Guidelines
 1. Fail hard: a wrong answer is not just useless, it is harmful. Try to be descriptive in what went wrong.
-2. For areas that require knowledge of chemical species, create a list of common ones for use. (See `TitrationSpecies.json` for an example). Do also allow the creation of custom items that can then be used instead. (See `createCustomSpecies` in `Titration.py` for an example). Create new json files with relevant properties where needed instead of making one big databse: There is no need to follow the schma of `TitrationSpecies.json`.
+2. For areas that require knowledge of chemical species, create a list of common ones for use. (See `TitrationSpecies.json` for an example). Do also allow the creation of custom items that can then be used instead. (See `createCustomSpecies` in `chemscripts/Titration.py` for an example). Create new json files with relevant properties where needed instead of making one big databse: There is no need to follow the schma of `TitrationSpecies.json`.
 3. You may use `math`, `numpy`, `sympy`, `pandas`, `networkx`, `scipy` etc.
 4. `reference/OpenstaxChemistry2e.pdf` and `reference/myChemNotes.pdf` are available for you to read. `myChemNotes.pdf` is significnalty smaller so consider reading that one first.
 6. If you find new tasks of interest, add them to TODO.md and continue on your current task.

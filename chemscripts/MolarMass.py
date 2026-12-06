@@ -36,7 +36,7 @@ import json
 import os
 import re
 
-from ChemFormula import FormulaParseError, parseFormula
+from .ChemFormula import FormulaParseError, parseFormula
 
 # =============================================================
 # Atomic mass database

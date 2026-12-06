@@ -4,7 +4,7 @@ from math import isfinite
 from pathlib import Path
 from typing import Literal
 
-from DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
+from .DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
 
 
 # =============================================================

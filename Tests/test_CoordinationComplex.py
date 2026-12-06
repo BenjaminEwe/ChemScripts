@@ -11,7 +11,7 @@ Run with pytest (`python -m pytest`).
 
 import pytest
 
-from CoordinationComplex import (
+from chemscripts.CoordinationComplex import (
     STRONG_FIELD_THRESHOLD,
     SpinAnalysis,
     analyzeComplex,

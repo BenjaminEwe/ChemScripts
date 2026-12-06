@@ -32,7 +32,7 @@ The amount of gas is assumed constant, and behavior is assumed ideal.
 ### Primary Usage
 
 ```python
-from GasLaws import combinedGasLaw
+from chemscripts.GasLaws import combinedGasLaw
 
 # A gas at 1.0 atm, 3.0 L, 300 K is compressed to 1.5 L at 350 K; find P2
 finalPressureAtm = combinedGasLaw(

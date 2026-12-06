@@ -13,11 +13,12 @@ import os
 
 import pytest
 
-from ChemFormula import FormulaParseError
-from MolarMass import ATOMIC_MASSES, MolarMassError, molarMass, molarMassBreakdown
+import chemscripts
+from chemscripts.ChemFormula import FormulaParseError
+from chemscripts.MolarMass import ATOMIC_MASSES, MolarMassError, molarMass, molarMassBreakdown
 
 DATA_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    os.path.dirname(os.path.abspath(chemscripts.__file__)),
     "AtomicMasses.json",
 )
 

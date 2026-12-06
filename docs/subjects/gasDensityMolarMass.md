@@ -31,7 +31,7 @@ density; `GasLaws.densityFromMolarMass` predicts the density of a known gas.
 ### Primary Usage
 
 ```python
-from GasLaws import molarMassFromDensity, densityFromMolarMass
+from chemscripts.GasLaws import molarMassFromDensity, densityFromMolarMass
 
 # A gas has d = 1.96 g/L at 1.00 atm and 273.15 K; identify M
 molarMassGramsPerMole = molarMassFromDensity(

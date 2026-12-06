@@ -1,0 +1,148 @@
+"""
+chemscripts — Python helpers for OpenStax Chemistry 2e exercises.
+
+Each subject lives in its own module (``chemscripts.GasLaws``,
+``chemscripts.Titration``, ...), and the public API of every module is
+re-exported here, so both import styles work::
+
+    from chemscripts import molarMass
+    from chemscripts.MolarMass import molarMass, molarMassBreakdown
+
+The JSON databases (atomic masses, ligands, titration species,
+Vanderwaals constants, transition metals) ship inside the package and
+are loaded relative to the package directory, so an installed copy of
+``chemscripts`` works the same as the repository checkout.
+"""
+
+from .ChemFormula import FormulaInfo, FormulaParseError, parseFormula
+from .CoordinationComplex import (
+    STRONG_FIELD_THRESHOLD,
+    Geometry,
+    Ligand,
+    SpinAnalysis,
+    TransitionMetal,
+    analyzeComplex,
+    createCustomLigand,
+    createCustomMetal,
+    dElectronCount,
+    getLigand,
+    getMetal,
+    loadLigandDatabase,
+    loadMetalDatabase,
+    oxidationStateFromCharge,
+    spectrochemicalSeries,
+)
+from .DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
+from .GasLaws import (
+    GAS_CONSTANT_J,
+    GAS_CONSTANT_LATM,
+    MIN_TEMPERATURE_K,
+    STP_PRESSURE_ATM,
+    STP_TEMPERATURE_K,
+    combinedGasLaw,
+    createCustomGas,
+    densityFromMolarMass,
+    effusionRateRatio,
+    getVanderwaalsConstants,
+    loadVanderwaalsDatabase,
+    molarMassFromDensity,
+    moleFractionsFromPartialPressures,
+    partialPressureFromMoleFraction,
+    partialPressuresFromMoles,
+    rmsSpeed,
+    solveIdealGas,
+    totalPressureFromPartialPressures,
+    vanDerWaalsPressure,
+    vanDerWaalsPressureByGasName,
+)
+from .MolarMass import ATOMIC_MASSES, MolarMassError, molarMass, molarMassBreakdown
+from .Redox import (
+    MEDIUMS,
+    BalancedEquation,
+    HalfReaction,
+    RedoxBalanceError,
+    balanceHalfReaction,
+    balanceSkeletonEquation,
+    combineHalfReactions,
+)
+from .Stoichiometry import gravimetricAnalysis
+from .Titration import (
+    SolutionInput,
+    SpeciesStrength,
+    computeResultingPh,
+    createCustomSpecies,
+    loadSpeciesDatabase,
+)
+from .Validation import validateNonNegative, validateNumber, validatePositive
+
+__all__ = [
+    # ChemFormula
+    "FormulaInfo",
+    "FormulaParseError",
+    "parseFormula",
+    # CoordinationComplex
+    "STRONG_FIELD_THRESHOLD",
+    "Geometry",
+    "Ligand",
+    "SpinAnalysis",
+    "TransitionMetal",
+    "analyzeComplex",
+    "createCustomLigand",
+    "createCustomMetal",
+    "dElectronCount",
+    "getLigand",
+    "getMetal",
+    "loadLigandDatabase",
+    "loadMetalDatabase",
+    "oxidationStateFromCharge",
+    "spectrochemicalSeries",
+    # DatabaseLoader
+    "loadJsonDatabase",
+    "validateNewRegistryKey",
+    # GasLaws
+    "GAS_CONSTANT_J",
+    "GAS_CONSTANT_LATM",
+    "MIN_TEMPERATURE_K",
+    "STP_PRESSURE_ATM",
+    "STP_TEMPERATURE_K",
+    "combinedGasLaw",
+    "createCustomGas",
+    "densityFromMolarMass",
+    "effusionRateRatio",
+    "getVanderwaalsConstants",
+    "loadVanderwaalsDatabase",
+    "molarMassFromDensity",
+    "moleFractionsFromPartialPressures",
+    "partialPressureFromMoleFraction",
+    "partialPressuresFromMoles",
+    "rmsSpeed",
+    "solveIdealGas",
+    "totalPressureFromPartialPressures",
+    "vanDerWaalsPressure",
+    "vanDerWaalsPressureByGasName",
+    # MolarMass
+    "ATOMIC_MASSES",
+    "MolarMassError",
+    "molarMass",
+    "molarMassBreakdown",
+    # Redox
+    "MEDIUMS",
+    "BalancedEquation",
+    "HalfReaction",
+    "RedoxBalanceError",
+    "balanceHalfReaction",
+    "balanceSkeletonEquation",
+    "combineHalfReactions",
+    # Stoichiometry
+    "gravimetricAnalysis",
+    # Titration
+    "SolutionInput",
+    "SpeciesStrength",
+    "computeResultingPh",
+    "createCustomSpecies",
+    "loadSpeciesDatabase",
+    # Validation
+    "validateNonNegative",
+    "validateNumber",
+    "validatePositive",
+]

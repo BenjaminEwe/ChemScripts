@@ -41,7 +41,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from math import gcd
 
-from ChemFormula import FormulaInfo, FormulaParseError, parseFormula
+from .ChemFormula import FormulaInfo, FormulaParseError, parseFormula
 
 MEDIUMS = ("acidic", "basic")
 

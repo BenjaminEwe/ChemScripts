@@ -30,8 +30,8 @@ Every function fails hard with a descriptive error when given physically
 impossible or inconsistent input, per the project rules.
 """
 
-from MolarMass import molarMass
-from Validation import validatePositive, validateNumber
+from .MolarMass import molarMass
+from .Validation import validatePositive, validateNumber
 
 
 # =============================================================

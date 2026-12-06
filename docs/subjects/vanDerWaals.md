@@ -42,7 +42,7 @@ constants looked up from `VanderwaalsConstants.json` by gas name.
 ### Primary Usage
 
 ```python
-from GasLaws import vanDerWaalsPressureByGasName
+from chemscripts.GasLaws import vanDerWaalsPressureByGasName
 
 # 1.0 mol of CO2 in a 0.5 L container at 350 K
 carbonDioxidePressureAtm = vanDerWaalsPressureByGasName(
@@ -57,7 +57,7 @@ carbonDioxidePressureAtm = vanDerWaalsPressureByGasName(
 ### Additional Usage & Edge Cases
 
 ```python
-from GasLaws import vanDerWaalsPressure, createCustomGas, getVanderwaalsConstants
+from chemscripts.GasLaws import vanDerWaalsPressure, createCustomGas, getVanderwaalsConstants
 
 # Explicit constants instead of a name lookup
 pressureAtm = vanDerWaalsPressure(

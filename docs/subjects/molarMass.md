@@ -41,7 +41,7 @@ the database per call, e.g. isotopes (`{"D": 2.014}` for heavy water).
 ### Primary usage
 
 ```python
-from MolarMass import molarMass
+from chemscripts.MolarMass import molarMass
 
 molarMass("C8H10N4O2")     # caffeine
 # 194.194
@@ -56,7 +56,7 @@ molarMass("SO4^2-")        # charges do not change the mass
 ### Per-element breakdown
 
 ```python
-from MolarMass import molarMassBreakdown
+from chemscripts.MolarMass import molarMassBreakdown
 
 molarMassBreakdown("Pu(NO3)2")
 # {'N': (2, 28.014), 'O': (6, 95.994), 'Pu': (1, 244.0)}
@@ -68,7 +68,7 @@ sum(contribution for _, contribution in
 ### Isotope / custom masses
 
 ```python
-from MolarMass import molarMass
+from chemscripts.MolarMass import molarMass
 
 # Heavy water, with deuterium supplied for this call only:
 molarMass("D2O", atomicMasses={"D": 2.014})

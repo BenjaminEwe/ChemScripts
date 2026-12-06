@@ -10,8 +10,8 @@ comparisons.  Run with ``python -m pytest``.
 
 import pytest
 
-from ChemFormula import FormulaParseError, parseFormula
-from Redox import (
+from chemscripts.ChemFormula import FormulaParseError, parseFormula
+from chemscripts.Redox import (
     BalancedEquation,
     HalfReaction,
     RedoxBalanceError,

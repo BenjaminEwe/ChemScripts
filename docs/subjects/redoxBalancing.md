@@ -42,7 +42,7 @@ ambiguous — write `Fe^2+`.
 ### Primary Usage — skeleton balancing
 
 ```python
-from Redox import balanceSkeletonEquation
+from chemscripts.Redox import balanceSkeletonEquation
 
 # Acidic permanganate/iron(II) reaction: H+ and H2O are inserted
 # automatically.
@@ -55,7 +55,7 @@ print(equation.isAtomBalanced(), equation.isChargeBalanced())  # True True
 ### Half-reaction method (same result, with electron bookkeeping)
 
 ```python
-from Redox import balanceHalfReaction, combineHalfReactions
+from chemscripts.Redox import balanceHalfReaction, combineHalfReactions
 
 reduction = balanceHalfReaction("MnO4^-", "Mn^2+", "acidic")
 print(reduction)
@@ -79,7 +79,7 @@ convert with `toBasic()` (adds $\text{OH}^-$ to both sides, turns
 $\text{H}^+$ into $\text{H}_2\text{O}$, cancels duplicate water):
 
 ```python
-from Redox import balanceSkeletonEquation, balanceHalfReaction
+from chemscripts.Redox import balanceSkeletonEquation, balanceHalfReaction
 
 print(balanceSkeletonEquation("MnO4^- + I^- -> MnO2 + IO3^-", "basic"))
 # 2MnO4^- + I^- + H2O -> 2MnO2 + IO3^- + 2OH^-
@@ -91,7 +91,7 @@ print(balanceHalfReaction("MnO4^-", "Mn^2+", "acidic").toBasic())
 ### Additional edge cases
 
 ```python
-from Redox import balanceSkeletonEquation
+from chemscripts.Redox import balanceSkeletonEquation
 
 # Combustion-style skeletons may already list H2O (no redox couple needed):
 print(balanceSkeletonEquation("C2H6O + O2 -> CO2 + H2O"))
@@ -109,8 +109,8 @@ print(balanceSkeletonEquation("Cl2 -> Cl^- + ClO3^-", "basic"))
 Invalid input fails hard:
 
 ```python
-from ChemFormula import parseFormula
-from Redox import balanceSkeletonEquation
+from chemscripts.ChemFormula import parseFormula
+from chemscripts.Redox import balanceSkeletonEquation
 
 balanceSkeletonEquation("H2 + O2 -> H2O + H2O2")
 # RedoxBalanceError: ... does not have a unique balance ...

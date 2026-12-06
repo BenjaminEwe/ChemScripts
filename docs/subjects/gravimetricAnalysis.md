@@ -37,7 +37,7 @@ where $n_{\text{precipitate}} = m_{\text{precipitate}} / M_{\text{precipitate}}$
 The classic sulfate determination: a 0.45 g sample containing some $\mathrm{MgSO_4}$ is dissolved in water with excess $\mathrm{Ba(NO_3)_2}$; 0.6 g of $\mathrm{BaSO_4}$ precipitates.
 
 ```python
-from Stoichiometry import gravimetricAnalysis
+from chemscripts.Stoichiometry import gravimetricAnalysis
 
 result = gravimetricAnalysis(0.45, 0.6, "MgSO4", "BaSO4")
 print(result["report"])

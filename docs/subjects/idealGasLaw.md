@@ -33,7 +33,7 @@ pressures.
 ### Primary Usage
 
 ```python
-from GasLaws import solveIdealGas
+from chemscripts.GasLaws import solveIdealGas
 
 # P = nRT / V for 1.0 mol of gas at 273.15 K in 22.4 L
 resultingPressureAtm = solveIdealGas(

@@ -46,7 +46,7 @@ as always low-spin.
 ### Primary Usage
 
 ```python
-from CoordinationComplex import analyzeComplex
+from chemscripts.CoordinationComplex import analyzeComplex
 
 # [Fe(CN)6]^4-: strong-field ligand, Fe(II) -> low-spin d6, diamagnetic
 analysis = analyzeComplex("Fe", [("CN-", 6)], charge=-4)
@@ -80,7 +80,7 @@ The rendered diagram carries its own title line, so printing
 High-spin counterexample — the same metal with a weak-field ligand:
 
 ```python
-from CoordinationComplex import analyzeComplex
+from chemscripts.CoordinationComplex import analyzeComplex
 
 # [Fe(H2O)6]^2+: weak field, high-spin d6, 4 unpaired, mu = 4.90 BM
 analysis = analyzeComplex("Fe", [("H2O", 6)], charge=2)
@@ -91,7 +91,7 @@ Bidentate ligands count twice toward the coordination number, and the
 geometry is inferred automatically:
 
 ```python
-from CoordinationComplex import analyzeComplex
+from chemscripts.CoordinationComplex import analyzeComplex
 
 # [Co(en)3]^3+: 3 bidentate en -> coordination number 6 -> octahedral
 analysis = analyzeComplex("Co", [("en", 3)], charge=3)
@@ -102,7 +102,7 @@ Tetrahedral complexes are always high-spin; square planar must be requested
 explicitly:
 
 ```python
-from CoordinationComplex import analyzeComplex
+from chemscripts.CoordinationComplex import analyzeComplex
 
 # [NiCl4]^2-: tetrahedral d8, 2 unpaired (paramagnetic)
 print(analyzeComplex("Ni", [("Cl-", 4)], charge=-2).unpairedElectrons)  # 2
@@ -115,7 +115,7 @@ print(analyzeComplex("Ni", [("CN-", 4)], charge=-2,
 Custom ligands and metals can be registered for the session:
 
 ```python
-from CoordinationComplex import analyzeComplex, createCustomLigand
+from chemscripts.CoordinationComplex import analyzeComplex, createCustomLigand
 
 createCustomLigand("myLigand", fieldStrength=9.0, denticity=1, charge=-1)
 analysis = analyzeComplex("Fe", [("myLigand", 6)], charge=-3)
@@ -125,7 +125,7 @@ print(analysis.spinState)  # low-spin (rank 9.0 is above the NH3 threshold)
 Invalid input fails hard with a descriptive error:
 
 ```python
-from CoordinationComplex import analyzeComplex
+from chemscripts.CoordinationComplex import analyzeComplex
 
 # Raises ValueError: charge -4 with 6 CN- gives Fe(+2), not +3
 analyzeComplex("Fe", [("CN-", 6)], charge=-4, oxidationState=3)
@@ -137,7 +137,7 @@ analyzeComplex("Fe", [("H2O", 6)], charge=2, geometry="tetrahedral")
 The full spectrochemical series (weak → strong) is available for reference:
 
 ```python
-from CoordinationComplex import spectrochemicalSeries
+from chemscripts.CoordinationComplex import spectrochemicalSeries
 
 print(spectrochemicalSeries())
 # ['I-', 'Br-', 'Cl-', 'F-', 'OH-', 'H2O', 'NCS-', 'C2O4^2-', 'py',

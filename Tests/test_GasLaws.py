@@ -8,7 +8,7 @@ a few worked answers from the book called out in comments.
 
 import pytest
 
-from GasLaws import (
+from chemscripts.GasLaws import (
     GAS_CONSTANT_J,
     GAS_CONSTANT_LATM,
     combinedGasLaw,

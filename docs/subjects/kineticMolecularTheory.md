@@ -40,7 +40,7 @@ $$
 ### Primary Usage
 
 ```python
-from GasLaws import rmsSpeed, effusionRateRatio
+from chemscripts.GasLaws import rmsSpeed, effusionRateRatio
 
 # v_rms of O2 (32.00 g/mol) at 300 K
 oxygenRmsSpeed = rmsSpeed(molarMassGramsPerMole=32.00, temperatureK=300.0)

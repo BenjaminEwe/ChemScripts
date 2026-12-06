@@ -9,7 +9,7 @@ periodic table, plus a worked textbook-style answer called out in comments.
 
 import pytest
 
-from Stoichiometry import gravimetricAnalysis
+from chemscripts.Stoichiometry import gravimetricAnalysis
 
 TOL = 1e-9
 
@@ -211,7 +211,7 @@ def test_rejects_empty_or_non_string_formulas():
 
 
 def test_rejects_unparseable_formula():
-    from MolarMass import MolarMassError
+    from chemscripts.MolarMass import MolarMassError
 
     with pytest.raises(MolarMassError):
         gravimetricAnalysis(0.45, 0.6, "Xx2Q", "BaSO4")

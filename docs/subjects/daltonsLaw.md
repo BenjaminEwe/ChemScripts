@@ -40,7 +40,7 @@ $$
 ### Primary Usage
 
 ```python
-from GasLaws import (
+from chemscripts.GasLaws import (
     partialPressuresFromMoles,
     moleFractionsFromPartialPressures,
 )
@@ -60,7 +60,7 @@ moleFractions = moleFractionsFromPartialPressures(partialPressuresAtm)
 ### Additional Usage & Edge Cases
 
 ```python
-from GasLaws import totalPressureFromPartialPressures, partialPressureFromMoleFraction
+from chemscripts.GasLaws import totalPressureFromPartialPressures, partialPressureFromMoleFraction
 
 totalPressureAtm = totalPressureFromPartialPressures([2.0, 0.75, 0.25])  # 3.0 atm
 nitrogenPartialAtm = partialPressureFromMoleFraction(2.0 / 3.0, 3.0)     # 2.0 atm

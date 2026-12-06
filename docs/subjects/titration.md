@@ -38,7 +38,7 @@ dissociation constant. Strong/weak species may be mixed freely; pairs of
 ### Primary Usage
 
 ```python
-from Titration import SolutionInput, computeResultingPh
+from chemscripts.Titration import SolutionInput, computeResultingPh
 
 aceticAcidSol = SolutionInput(
     speciesName="CH3COOH",
@@ -60,7 +60,7 @@ halfEquivalencePh = computeResultingPh(aceticAcidSol, naohSol)
 ### Additional Usage & Edge Cases
 
 ```python
-from Titration import (
+from chemscripts.Titration import (
     SolutionInput, computeResultingPh, createCustomSpecies, loadSpeciesDatabase,
 )
 

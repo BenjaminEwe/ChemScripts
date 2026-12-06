@@ -21,8 +21,8 @@ from pathlib import Path as _Path
 
 # Shared numeric input validation (also used by Stoichiometry and the
 # database loaders).
-from Validation import validateNumber, validatePositive, validateNonNegative  # noqa: F401
-from DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
+from .Validation import validateNumber, validatePositive, validateNonNegative  # noqa: F401
+from .DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
 from json import load as _jsonLoad
 from pathlib import Path as _Path
 

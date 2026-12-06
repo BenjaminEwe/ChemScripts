@@ -12,7 +12,7 @@ import math
 
 import pytest
 
-from Titration import (
+from chemscripts.Titration import (
     SolutionInput,
     SpeciesStrength,
     computeResultingPh,

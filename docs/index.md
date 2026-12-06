@@ -6,26 +6,32 @@ Python helpers that simplify completing exercises from **OpenStax Chemistry 2e**
 ## Contents
 
 - **Gas Laws** — ideal/combined gas law, Dalton's law, gas density and molar
-  mass, kinetic molecular theory, van der Waals equation (`GasLaws.py`)
+  mass, kinetic molecular theory, van der Waals equation (`chemscripts.GasLaws`)
 - **Acids & Bases** — pH of mixed acid/base solutions with a species database
-  (`Titration.py`)
+  (`chemscripts.Titration`)
 - **Transition Metals** — crystal-field spin states and magnetic moments
-  (`CoordinationComplex.py`)
-- **Redox** — balancing half-reactions and skeleton equations (`Redox.py`)
-- **Stoichiometry** — molar mass from a formula string (`MolarMass.py`)
+  (`chemscripts.CoordinationComplex`)
+- **Redox** — balancing half-reactions and skeleton equations (`chemscripts.Redox`)
+- **Stoichiometry** — molar mass from a formula string (`chemscripts.MolarMass`)
 
 ## Shared infrastructure
 
 A few modules exist purely to support the ones above and hold no
 calculations of their own:
 
-- `ChemFormula.py` — the one chemical-formula parser used everywhere
+- `chemscripts.ChemFormula` — the one chemical-formula parser used everywhere
   (element counts + charge, `^` charge notation, `e^-`). Used by
-  `Redox.py` and `MolarMass.py`.
-- `Validation.py` — shared numeric input validation
+  `chemscripts.Redox` and `chemscripts.MolarMass`.
+- `chemscripts.Validation` — shared numeric input validation
   (`validatePositive`, `validateNonNegative`, `validateNumber`).
-- `DatabaseLoader.py` — shared JSON database loading and custom-entry
+- `chemscripts.DatabaseLoader` — shared JSON database loading and custom-entry
   registration behind every `load*Database` and `createCustom*` function.
+
+Everything lives in the `chemscripts` package; every module's public API is
+also re-exported at the top level, so `from chemscripts import molarMass` and
+`from chemscripts.MolarMass import molarMass` are equivalent. The package is
+installed in editable mode (`pip install -e .`), so code changes are picked up
+immediately everywhere it is imported.
 
 ## Conventions
 
@@ -42,6 +48,7 @@ All functions follow these project-wide rules:
 ## Development
 
 ```bash
+pip install -e .                     # editable install, picks up code changes live
 python -m pytest                     # run tests
 zensical serve                       # preview this documentation locally
 zensical build                       # build static site into site/

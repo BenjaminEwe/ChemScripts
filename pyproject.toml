@@ -1,3 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chemscripts"
+version = "0.1.0"
+description = "Python helpers for OpenStax Chemistry 2e exercises"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools]
+packages = ["chemscripts"]
+
+[tool.setuptools.package-data]
+chemscripts = ["*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["Tests"]
 python_files = ["test*.py"]

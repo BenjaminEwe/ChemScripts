@@ -14,9 +14,9 @@ import json
 
 import pytest
 
-from ChemFormula import FormulaInfo, FormulaParseError, parseFormula
-from DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
-from Validation import validateNonNegative, validateNumber, validatePositive
+from chemscripts.ChemFormula import FormulaInfo, FormulaParseError, parseFormula
+from chemscripts.DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
+from chemscripts.Validation import validateNonNegative, validateNumber, validatePositive
 
 
 # =============================================================
