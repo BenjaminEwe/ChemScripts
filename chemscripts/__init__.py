@@ -89,7 +89,14 @@ from .GasLaws import (
     vanDerWaalsPressure,
     vanDerWaalsPressureByGasName,
 )
-from .MolarMass import ATOMIC_MASSES, MolarMassError, molarMass, molarMassBreakdown
+from .MolarMass import (
+    ATOMIC_MASSES,
+    MolarMassError,
+    ParticleCount,
+    molarMass,
+    molarMassBreakdown,
+    particleCount,
+)
 from .OrganicStructures import (
     NameParseError,
     StructureDrawing,
@@ -218,8 +225,10 @@ __all__ = [
     # MolarMass
     "ATOMIC_MASSES",
     "MolarMassError",
+    "ParticleCount",
     "molarMass",
     "molarMassBreakdown",
+    "particleCount",
     # OrganicStructures
     "NameParseError",
     "StructureDrawing",

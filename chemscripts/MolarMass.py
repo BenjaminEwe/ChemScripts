@@ -9,6 +9,9 @@ Provides:
 - ``molarMassBreakdown``   the same, but returns the per-element atom counts,
                            mass contributions and percentage mass contributions
                            so results can be checked by hand.
+- ``particleCount``        the number of protons and electrons in a species,
+                           with charged molecules and ions handled via the
+                           formula's charge (electrons = protons - charge).
 - ``ATOMIC_MASSES``        the loaded atomic mass database (element symbol ->
                            standard atomic weight in g/mol).
 
@@ -35,8 +38,10 @@ from __future__ import annotations
 import json
 import os
 import re
+from dataclasses import dataclass
 
 from .ChemFormula import FormulaParseError, parseFormula
+from .ElectronConfig import ELEMENT_SYMBOLS
 
 # =============================================================
 # Atomic mass database
@@ -94,11 +99,17 @@ def _parseSegment(segment: str, full: str) -> tuple[int, dict[str, int]]:
                 "any elements."
             )
 
-    return multiplier, parseFormula(body).elements
+    return multiplier, parseFormula(body)
 
 
-def _parseFormulaToCounts(formula: str) -> dict[str, int]:
-    """Parse a formula (optionally a hydrate) into element -> atom count."""
+def _parseFormulaToSpecies(
+    formula: str,
+) -> tuple[dict[str, int], int]:
+    """
+    Parse a formula (optionally a hydrate) into element -> atom count and
+    the net charge (each dot-separated part may carry its own charge,
+    weighted by the part's multiplier).
+    """
 
     if not isinstance(formula, str):
         raise MolarMassError(
@@ -110,11 +121,20 @@ def _parseFormulaToCounts(formula: str) -> dict[str, int]:
         raise MolarMassError("Formula string is empty.")
 
     counts: dict[str, int] = {}
+    charge = 0
     for segment in _HYDRATE_SPLIT_RE.split(text):
-        multiplier, partCounts = _parseSegment(segment, text)
-        for element, count in partCounts.items():
+        multiplier, part = _parseSegment(segment, text)
+        for element, count in part.elements.items():
             counts[element] = counts.get(element, 0) + count * multiplier
+        charge += part.charge * multiplier
 
+    return counts, charge
+
+
+def _parseFormulaToCounts(formula: str) -> dict[str, int]:
+    """Parse a formula (optionally a hydrate) into element -> atom count."""
+
+    counts, _charge = _parseFormulaToSpecies(formula)
     return counts
 
 
@@ -206,3 +226,85 @@ def molarMass(
 
     breakdown = molarMassBreakdown(formula, atomicMasses=atomicMasses)
     return sum(contribution for _, contribution, _ in breakdown.values())
+
+
+# =============================================================
+# Subatomic particle counts
+# =============================================================
+
+
+@dataclass(frozen=True)
+class ParticleCount:
+    """Subatomic particle counts of a chemical species (see
+    ``particleCount``)."""
+
+    formula: str
+    protons: int
+    electrons: int
+    charge: int
+
+
+def particleCount(
+    formula: str, *, atomicNumbers: dict[str, int] | None = None
+) -> ParticleCount:
+    """
+    Count the protons and electrons in a chemical species.
+
+    The proton count is the sum of the atomic numbers of all atoms in the
+    formula; the electron count is the proton count minus the species'
+    charge, so charged molecules and ions are handled naturally
+    (``"SO4^2-"`` has 48 protons and 50 electrons).
+
+    Args:
+        formula: Chemical species string, e.g. ``"H2O"``, ``"Fe^3+"``,
+            ``"SO4^2-"``, the hydrate ``"CuSO4·5H2O"`` or the free electron
+            ``"e-"``.  Charges use the package's caret notation
+            (``"Fe^2+"``, ``"Fe^{3+}"``) or a bare trailing sign for
+            magnitude 1 (``"OH-"``).
+        atomicNumbers: Optional mapping element symbol -> atomic number
+            overriding entries from ``ElementSymbols.json`` (or adding new
+            symbols, e.g. ``{"D": 1}`` for a deuterium isotope).
+
+    Returns:
+        A ``ParticleCount`` with the input formula (stripped), the total
+        ``protons``, the ``electrons`` and the net ``charge``.
+
+    Raises:
+        MolarMassError: if the formula is malformed or empty, contains an
+            element with no known atomic number (pass ``atomicNumbers`` for
+            custom isotopes), or carries a charge larger than its proton
+            count (which would mean negative electrons).
+        FormulaParseError: if the formula body cannot be parsed.
+    """
+
+    counts, charge = _parseFormulaToSpecies(formula)
+
+    numbers = dict(ELEMENT_SYMBOLS)
+    if atomicNumbers:
+        numbers.update(atomicNumbers)
+
+    missing = sorted(el for el in counts if el not in numbers)
+    if missing:
+        raise MolarMassError(
+            f"No atomic number known for element(s) {', '.join(missing)} in "
+            f"'{formula}': not in the element database "
+            f"({len(ELEMENT_SYMBOLS)} elements).  Pass an explicit atomic "
+            "number via the 'atomicNumbers' argument if this is an isotope "
+            "or custom species."
+        )
+
+    protons = sum(count * numbers[element] for element, count in counts.items())
+
+    electrons = protons - charge
+    if electrons < 0:
+        raise MolarMassError(
+            f"Species '{formula}' carries charge {charge:+d} but only has "
+            f"{protons} proton(s); it would need {electrons} electrons."
+        )
+
+    return ParticleCount(
+        formula=formula.strip(),
+        protons=protons,
+        electrons=electrons,
+        charge=charge,
+    )

@@ -15,7 +15,14 @@ import pytest
 
 import chemscripts
 from chemscripts.ChemFormula import FormulaParseError
-from chemscripts.MolarMass import ATOMIC_MASSES, MolarMassError, molarMass, molarMassBreakdown
+from chemscripts.MolarMass import (
+    ATOMIC_MASSES,
+    MolarMassError,
+    ParticleCount,
+    molarMass,
+    molarMassBreakdown,
+    particleCount,
+)
 
 DATA_FILE = os.path.join(
     os.path.dirname(os.path.abspath(chemscripts.__file__)),
@@ -244,3 +251,117 @@ def test_leading_zero_in_formula():
 def test_errors_are_value_errors():
     # MolarMassError should be catchable as ValueError by callers.
     assert issubclass(MolarMassError, ValueError)
+
+
+# =============================================================
+# particleCount: protons and electrons in a species
+# =============================================================
+
+def test_particle_count_neutral_molecule():
+    result = particleCount("H2O")
+    assert isinstance(result, ParticleCount)
+    assert result.formula == "H2O"
+    assert result.protons == 2 * 1 + 8
+    assert result.charge == 0
+    assert result.electrons == result.protons
+
+
+def test_particle_count_caffeine():
+    # C8H10N4O2: 8*6 + 10*1 + 4*7 + 2*8
+    result = particleCount("C8H10N4O2")
+    assert result.protons == 48 + 10 + 28 + 16
+    assert result.electrons == result.protons
+
+
+def test_particle_count_cation():
+    result = particleCount("Fe^3+")
+    assert result.protons == 26
+    assert result.charge == 3
+    assert result.electrons == 23
+
+
+def test_particle_count_anion():
+    result = particleCount("SO4^2-")
+    assert result.protons == 16 + 4 * 8
+    assert result.charge == -2
+    assert result.electrons == result.protons + 2
+
+
+def test_particle_count_bare_sign_notation():
+    assert particleCount("OH-") == ParticleCount(
+        formula="OH-", protons=9, electrons=10, charge=-1
+    )
+
+
+def test_particle_count_braced_charge_notation():
+    braced = particleCount("Fe^{3+}")
+    caret = particleCount("Fe^3+")
+    assert (braced.protons, braced.electrons, braced.charge) == (
+        caret.protons, caret.electrons, caret.charge
+    )
+    assert braced.formula == "Fe^{3+}"
+
+
+def test_particle_count_free_electron():
+    result = particleCount("e-")
+    assert result.protons == 0
+    assert result.charge == -1
+    assert result.electrons == 1
+
+
+def test_particle_count_hydrate():
+    # CuSO4·5H2O: 29 + 16 + 4*8 + 10*1 + 5*8
+    result = particleCount("CuSO4·5H2O")
+    assert result.protons == 29 + 16 + 32 + 10 + 40
+    assert result.charge == 0
+    assert result.electrons == result.protons
+
+
+def test_particle_count_ignores_charge_for_neutrals_consistency():
+    # Same particle count whether written with an explicit neutral charge
+    # or not is not possible (no neutral-charge notation), but a neutral
+    # molecule and its ion must differ exactly by the charge.
+    neutral = particleCount("Fe")
+    cation = particleCount("Fe^2+")
+    assert cation.protons == neutral.protons
+    assert cation.electrons == neutral.electrons - 2
+
+
+def test_particle_count_custom_isotope_atomic_number():
+    # Deuterium: 1 proton per nucleus, like hydrogen.
+    result = particleCount("D2O", atomicNumbers={"D": 1})
+    assert result.protons == 10
+    assert result.electrons == 10
+
+
+def test_particle_count_unknown_element_fails_hard():
+    with pytest.raises(MolarMassError, match="atomicNumbers"):
+        particleCount("D2O")
+
+
+@pytest.mark.parametrize("bad", [None, 42, True, ["H2O"]])
+def test_particle_count_rejects_non_strings(bad):
+    with pytest.raises(MolarMassError, match="must be a string"):
+        particleCount(bad)
+
+
+def test_particle_count_empty_formula():
+    with pytest.raises(MolarMassError, match="empty"):
+        particleCount("   ")
+
+
+def test_particle_count_charge_above_protons_rejected():
+    with pytest.raises(MolarMassError, match="negative|only has"):
+        particleCount("H^2+")
+
+
+def test_particle_count_ambiguous_bare_charge_rejected():
+    with pytest.raises(FormulaParseError):
+        particleCount("Fe3+")
+
+
+def test_particle_count_multi_element_species_allowed():
+    # Charged molecules (polyatomic ions) are the point of this function.
+    result = particleCount("NH4^+")
+    assert result.protons == 7 + 4
+    assert result.electrons == 10

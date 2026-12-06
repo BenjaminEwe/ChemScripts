@@ -1,6 +1,16 @@
 # TODO
 
 ## Done
+- [x] MolarMass.py — particleCount: protons and electrons in a species
+      (protons = sum of atomic numbers over the formula, electrons =
+      protons - charge, so charged molecules/polyatomic ions work:
+      SO4^2- = 48 protons, 50 electrons); returns a ParticleCount
+      dataclass (formula, protons, electrons, charge); hydrates, the free
+      electron "e-" and per-call atomicNumbers overrides for custom
+      isotopes (D) supported; fail-hard on unknown elements and charges
+      exceeding the proton count. The hydrate segment parser now keeps
+      each part's charge (mass results unchanged). 19 new tests in
+      Tests/test_MolarMass.py
 - [x] ElectronConfig.py — ion support on top of the neutral ground states:
       electronConfiguration now accepts ion strings in the package charge
       notation ("Fe^2+", "Fe^{3+}", "Cl-") parsed via ChemFormula; cations
