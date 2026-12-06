@@ -79,6 +79,26 @@ class TestIcl2Minus:
         output = capsys.readouterr().out
         assert "Cl" in output and "I" in output
 
+    def test_print_radical_prints_note_instead_of_raising(self, capsys):
+        printLewisStructure("NO")  # must not raise
+        output = capsys.readouterr().out
+        assert "odd (unpaired) electrons" in output
+        assert "not supported" in output
+
+    def test_print_other_unsupported_prints_reason(self, capsys):
+        printLewisStructure("MnO4^-")  # must not raise
+        output = capsys.readouterr().out
+        assert "Cannot draw a Lewis structure for 'MnO4^-'" in output
+        assert "main-group" in output
+
+    def test_print_malformed_formula_still_raises(self):
+        with pytest.raises(FormulaParseError):
+            printLewisStructure("ICl2^^-")
+
+    def test_draw_still_raises_for_radicals(self):
+        with pytest.raises(LewisStructureError, match="odd"):
+            drawLewisStructure("NO")
+
 
 # =============================================================
 # Simple molecules

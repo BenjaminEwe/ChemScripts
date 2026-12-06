@@ -14,9 +14,11 @@
       lone-pair dots, single/double/triple bond glyphs, formal-charge
       superscripts, VSEPR class + geometry, resonance and
       hypervalent/electron-deficient notes; monatomic ions supported;
-      fail-hard LewisStructureError for odd electrons, chain topologies,
-      transition metals and octet violations. With
-      Tests/test_LewisStructures.py (67 tests)
+      drawLewisStructure fails hard (LewisStructureError) for odd
+      electrons, chain topologies, transition metals and octet
+      violations, while printLewisStructure prints a friendly
+      unsupported-species note instead of raising. With
+      Tests/test_LewisStructures.py (71 tests)
 - [x] MolarMass.py — particleCount: protons and electrons in a species
       (protons = sum of atomic numbers over the formula, electrons =
       protons - charge, so charged molecules/polyatomic ions work:

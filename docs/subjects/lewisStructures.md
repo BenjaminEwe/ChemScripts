@@ -104,6 +104,11 @@ drawLewisStructure("H2O2")   # LewisStructureError: chain topology not supported
 drawLewisStructure("MnO4^-") # LewisStructureError: main-group elements only
 ```
 
+`printLewisStructure` is the friendly front-end: it never raises for an
+unsupported species and prints a short note instead (e.g. that a species
+has odd unpaired electrons — a radical — and is not supported). Only
+malformed formula strings still raise (`FormulaParseError`).
+
 ## Limitations & Assumptions
 
 * Only **main-group elements** are supported (no transition metals or

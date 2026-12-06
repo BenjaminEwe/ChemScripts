@@ -30,7 +30,10 @@ Algorithm (the textbook one, e.g. OpenStax Chemistry 2e ch. 8):
 
 Everything fails hard with a descriptive error on species that cannot be
 drawn this way (odd electron counts, chain topologies like ``H2O2`` or
-``N2O``, transition metals, octet violations, ...).
+``N2O``, transition metals, octet violations, ...).  ``drawLewisStructure``
+raises ``LewisStructureError``; the printing front-end
+``printLewisStructure`` never raises for such species and instead prints
+a short friendly note.
 """
 
 from __future__ import annotations
@@ -756,8 +759,36 @@ def printLewisStructure(
     *,
     valenceElectrons: dict[str, int] | None = None,
 ) -> None:
-    """Build the Lewis structure of ``species`` and print it."""
-    print(drawLewisStructure(species, valenceElectrons=valenceElectrons))
+    """
+    Build the Lewis structure of ``species`` and print it.
+
+    Unlike :func:`drawLewisStructure` this function never raises for an
+    unsupported species: it prints a short, friendly note instead (e.g.
+    that a species has odd unpaired electrons and is not supported).
+    Malformed formula strings still raise ``FormulaParseError``.
+
+    Args:
+        species: The species string, e.g. ``"ICl2^-"``, ``"NO"``.
+        valenceElectrons: Optional per-element override of the valence
+            electron count (for custom/exotic cases).
+    """
+    try:
+        structure = drawLewisStructure(species, valenceElectrons=valenceElectrons)
+    except LewisStructureError as error:
+        print(_unsupportedMessage(species, error))
+        return
+    print(structure)
+
+
+def _unsupportedMessage(species: str, error: LewisStructureError) -> str:
+    """Friendly one-liner for a species that cannot be drawn."""
+    text = str(error)
+    if "odd number of valence electrons" in text:
+        return (
+            f"'{species}' has odd (unpaired) electrons — a radical — "
+            "which is not supported by this Lewis-structure drawer."
+        )
+    return f"Cannot draw a Lewis structure for '{species}': {text}"
 
 
 # =============================================================
