@@ -93,7 +93,7 @@ def test_hydrate_all_separators():
 def test_hydrate_element_merging():
     # The hydration waters add extra H and O on top of the CuSO4 body.
     breakdown = molarMassBreakdown("CuSO4·5H2O")
-    counts = {el: count for el, (count, _) in breakdown.items()}
+    counts = {el: count for el, (count, _, _) in breakdown.items()}
     assert counts == {"Cu": 1, "S": 1, "O": 9, "H": 10}
 
 
@@ -112,8 +112,8 @@ def test_whitespace_is_tolerated():
 def test_breakdown_values():
     breakdown = molarMassBreakdown("H2O")
     assert breakdown == {
-        "H": (2, 2 * 1.008),
-        "O": (1, 15.999),
+        "H": (2, 2 * 1.008, 100 * 2 * 1.008 / (2 * 1.008 + 15.999)),
+        "O": (1, 15.999, 100 * 15.999 / (2 * 1.008 + 15.999)),
     }
 
 
@@ -123,9 +123,50 @@ def test_breakdown_is_sorted_alphabetically():
 
 def test_breakdown_contributions_sum_to_molar_mass():
     formula = "Ca3(PO4)2"
-    total = sum(contribution for _, contribution in
+    total = sum(contribution for _, contribution, _ in
                 molarMassBreakdown(formula).values())
     assert molarMass(formula) == pytest.approx(total)
+
+
+# =============================================================
+# molarMassBreakdown — percentage mass contribution
+# =============================================================
+
+def test_breakdown_percentages_sum_to_100():
+    formula = "Ca3(PO4)2"
+    percentages = [percent for _, _, percent in
+                   molarMassBreakdown(formula).values()]
+    assert sum(percentages) == pytest.approx(100.0)
+
+
+def test_breakdown_percentage_values():
+    # Hand-computed: H2O total = 18.015 g/mol, so H = 2.016/18.015 x 100.
+    breakdown = molarMassBreakdown("H2O")
+    assert breakdown["H"][2] == pytest.approx(100 * 2.016 / 18.015)
+    assert breakdown["O"][2] == pytest.approx(100 * 15.999 / 18.015)
+
+
+def test_breakdown_percentage_single_element_is_100():
+    breakdown = molarMassBreakdown("Fe")
+    assert breakdown == {"Fe": (1, 55.845, 100.0)}
+
+
+def test_breakdown_percentage_matches_contribution_over_total():
+    # The percentage must be exactly the contribution divided by the
+    # molar mass of the whole species, times 100.
+    formula = "Fe2(SO4)3"
+    breakdown = molarMassBreakdown(formula)
+    total = sum(contribution for _, contribution, _ in breakdown.values())
+    for _, contribution, percent in breakdown.values():
+        assert percent == pytest.approx(100 * contribution / total)
+
+
+def test_breakdown_percentage_with_atomic_masses_override():
+    # Percentages must be based on the overridden masses, not the database.
+    breakdown = molarMassBreakdown("D2O", atomicMasses={"D": 2.014})
+    total = 2 * 2.014 + 15.999
+    assert breakdown["D"] == (2, 2 * 2.014, pytest.approx(100 * 2 * 2.014 / total))
+    assert breakdown["O"][2] == pytest.approx(100 * 15.999 / total)
 
 
 # =============================================================

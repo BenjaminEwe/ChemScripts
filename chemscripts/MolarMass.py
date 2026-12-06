@@ -6,9 +6,9 @@ Provides:
 
 - ``molarMass``            molar mass in g/mol from a formula string such as
                            ``"C8H10N4O2"`` or ``"Pu(NO3)2"``.
-- ``molarMassBreakdown``   the same, but returns the per-element atom counts
-                           and mass contributions so results can be checked
-                           by hand.
+- ``molarMassBreakdown``   the same, but returns the per-element atom counts,
+                           mass contributions and percentage mass contributions
+                           so results can be checked by hand.
 - ``ATOMIC_MASSES``        the loaded atomic mass database (element symbol ->
                            standard atomic weight in g/mol).
 
@@ -124,9 +124,10 @@ def _parseFormulaToCounts(formula: str) -> dict[str, int]:
 
 def molarMassBreakdown(
     formula: str, *, atomicMasses: dict[str, float] | None = None
-) -> dict[str, tuple[int, float]]:
+) -> dict[str, tuple[int, float, float]]:
     """
-    Break a formula down into per-element atom counts and mass contributions.
+    Break a formula down into per-element atom counts, mass contributions
+    and percentage mass contributions.
 
     Args:
         formula: Chemical formula string, e.g. ``"C8H10N4O2"``,
@@ -136,9 +137,11 @@ def molarMassBreakdown(
             new symbols, e.g. isotopes such as ``"D"``).
 
     Returns:
-        Dictionary mapping element symbol -> ``(atomCount, massContribution)``
-        where ``massContribution`` is ``atomCount * atomicMass`` in g/mol.
-        Keys are sorted alphabetically.
+        Dictionary mapping element symbol ->
+        ``(atomCount, massContribution, percentByMass)`` where
+        ``massContribution`` is ``atomCount * atomicMass`` in g/mol and
+        ``percentByMass`` is the element's share of the total molar mass
+        in percent (0-100).  Keys are sorted alphabetically.
 
     Raises:
         MolarMassError: if the formula is malformed, empty, or contains an
@@ -163,9 +166,17 @@ def molarMassBreakdown(
             "species."
         )
 
+    contributions = {
+        element: counts[element] * masses[element] for element in sorted(counts)
+    }
+    total = sum(contributions.values())
     return {
-        element: (counts[element], counts[element] * masses[element])
-        for element in sorted(counts)
+        element: (
+            counts[element],
+            contribution,
+            100.0 * contribution / total,
+        )
+        for element, contribution in contributions.items()
     }
 
 
@@ -194,4 +205,4 @@ def molarMass(
     """
 
     breakdown = molarMassBreakdown(formula, atomicMasses=atomicMasses)
-    return sum(contribution for _, contribution in breakdown.values())
+    return sum(contribution for _, contribution, _ in breakdown.values())

@@ -19,8 +19,8 @@ Two functions are provided:
 
 1. **`molarMass(formula)`** — returns the molar mass in g/mol.
 2. **`molarMassBreakdown(formula)`** — returns the per-element atom
-   counts and mass contributions, so a result can be checked by hand
-   the way the textbook does it.
+   counts, mass contributions and percentage mass contributions, so a
+   result can be checked by hand the way the textbook does it.
 
 Hydrates are accepted with a dot separator (`CuSO4·5H2O`, `CuSO4.5H2O`
 or `CuSO4*5H2O`); each dot-separated part may carry a leading integer
@@ -34,7 +34,7 @@ the database per call, e.g. isotopes (`{"D": 2.014}` for heavy water).
 | :--- | :--- | :--- | :--- |
 | `formula` | Chemical formula string | text | e.g. `"C8H10N4O2"`, `"Pu(NO3)2"`, `"CuSO4·5H2O"` |
 | `atomicMasses` | Optional mass overrides/additions | g/mol per element | Merged over `AtomicMasses.json` for that call only |
-| return value | Molar mass | g/mol | `molarMass`; `molarMassBreakdown` returns `element -> (count, massContribution)` |
+| return value | Molar mass | g/mol | `molarMass`; `molarMassBreakdown` returns `element -> (count, massContribution, percentByMass)` |
 
 ## Examples
 
@@ -59,11 +59,17 @@ molarMass("SO4^2-")        # charges do not change the mass
 from chemscripts.MolarMass import molarMassBreakdown
 
 molarMassBreakdown("Pu(NO3)2")
-# {'N': (2, 28.014), 'O': (6, 95.994), 'Pu': (1, 244.0)}
-sum(contribution for _, contribution in
+# {'N': (2, 28.014, 7.612...),
+#  'O': (6, 95.994, 26.085...),
+#  'Pu': (1, 244.0, 66.303...)}
+sum(contribution for _, contribution, _ in
     molarMassBreakdown("C8H10N4O2").values())
 # 194.194
 ```
+
+Each tuple is `(atomCount, massContribution in g/mol, percentByMass)`;
+the percentages always sum to 100 (e.g. in caffeine, C contributes
+49.48 % of the mass, H 5.19 %, N 28.85 % and O 16.48 %).
 
 ### Isotope / custom masses
 
