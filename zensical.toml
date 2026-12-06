@@ -38,6 +38,9 @@ nav = [
   { "Organic Chemistry" = [
     { "Structures from names" = "subjects/organicStructures.md" },
   ] },
+  { "Reference" = [
+    { "Physical constants" = "subjects/constants.md" },
+  ] },
 ]
 
 [project.theme]

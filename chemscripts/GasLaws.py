@@ -23,6 +23,8 @@ from pathlib import Path as _Path
 # database loaders).
 from .Validation import validateNumber, validatePositive, validateNonNegative  # noqa: F401
 from .DatabaseLoader import loadJsonDatabase, validateNewRegistryKey
+from .Constants import GasConstant_atm as GAS_CONSTANT_LATM
+from .Constants import GasConstant_kPa as GAS_CONSTANT_J
 from json import load as _jsonLoad
 from pathlib import Path as _Path
 
@@ -31,11 +33,9 @@ from pathlib import Path as _Path
 # Physical constants
 # =============================================================
 
-# Gas constant in L*atm/(mol*K)
-GAS_CONSTANT_LATM = 0.082057
-
-# Gas constant in J/(mol*K)
-GAS_CONSTANT_J = 8.31446
+# Gas constants come from chemscripts.Constants (single source of
+# truth): GAS_CONSTANT_LATM is R in L*atm/(mol*K), GAS_CONSTANT_J is R
+# in J/(mol*K) (numerically equal to kPa*L/(mol*K)).
 
 # Standard temperature and pressure
 STP_TEMPERATURE_K = 273.15

@@ -15,6 +15,25 @@ are loaded relative to the package directory, so an installed copy of
 """
 
 from .ChemFormula import FormulaInfo, FormulaParseError, parseFormula
+from .Constants import (
+    CONSTANTS,
+    AvogadroNumber,
+    BohrRadius,
+    BoltzmannConstant,
+    ElectronMass,
+    ElementaryCharge,
+    FaradayConstant,
+    GasConstant_atm,
+    GasConstant_kPa,
+    KelvinOffset,
+    MolarVolumeSTP,
+    NeutronMass,
+    PlanckConstant,
+    ProtonMass,
+    RydbergEnergy,
+    SpeedOfLight,
+    importConstants,
+)
 from .CoordinationComplex import (
     STRONG_FIELD_THRESHOLD,
     Geometry,
@@ -119,6 +138,24 @@ __all__ = [
     "loadMetalDatabase",
     "oxidationStateFromCharge",
     "spectrochemicalSeries",
+    # Constants
+    "CONSTANTS",
+    "AvogadroNumber",
+    "BohrRadius",
+    "BoltzmannConstant",
+    "ElectronMass",
+    "ElementaryCharge",
+    "FaradayConstant",
+    "GasConstant_atm",
+    "GasConstant_kPa",
+    "KelvinOffset",
+    "MolarVolumeSTP",
+    "NeutronMass",
+    "PlanckConstant",
+    "ProtonMass",
+    "RydbergEnergy",
+    "SpeedOfLight",
+    "importConstants",
     # DatabaseLoader
     "loadJsonDatabase",
     "validateNewRegistryKey",

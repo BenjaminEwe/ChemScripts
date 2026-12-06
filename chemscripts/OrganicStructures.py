@@ -39,6 +39,9 @@ StructureDrawing, NameParseError
 from __future__ import annotations
 
 import math
+import os
+import tempfile
+import time
 import warnings
 
 from py2opsin import py2opsin
@@ -67,13 +70,40 @@ class NameParseError(ValueError):
 
 
 def _opsinToSmiles(name: str) -> str:
-    """Run OPSIN on a single name, returning '' when it cannot parse it."""
-    with warnings.catch_warnings():
-        # py2opsin already reports OPSIN's diagnostics as a RuntimeWarning;
-        # we surface them ourselves through NameParseError instead.
-        warnings.simplefilter("ignore")
-        result = py2opsin(name)
-    return (result or "").strip()
+    """Run OPSIN on a single name, returning '' when it cannot parse it.
+
+    py2opsin feeds the name to the OPSIN JVM through a temp file whose
+    default name is fixed, so on Windows the file is briefly locked by
+    the JVM and by on-access virus scanners and concurrent/rapid calls
+    collide. Each call therefore gets its own temp file, and transient
+    OSError failures (mostly temp-file cleanup) are retried a few times
+    before failing hard.
+    """
+    lastError: Exception | None = None
+    for attempt in range(3):
+        with tempfile.TemporaryDirectory(
+            prefix="py2opsin_", ignore_cleanup_errors=True
+        ) as tempDir:
+            tempFpath = os.path.join(tempDir, "input.txt")
+            try:
+                with warnings.catch_warnings():
+                    # py2opsin already reports OPSIN's diagnostics as a
+                    # RuntimeWarning; we surface them ourselves through
+                    # NameParseError instead.
+                    warnings.simplefilter("ignore")
+                    result = py2opsin(name, tmp_fpath=tempFpath)
+                return (result or "").strip()
+            except (OSError, TypeError) as error:
+                # TypeError covers py2opsin's handling of a failed JVM run
+                # (its warning handler concatenates the exception into the
+                # message, raising TypeError); with fixed call arguments it
+                # can only mean a transient subprocess failure.
+                lastError = error
+                time.sleep(0.1 * (attempt + 1))
+    raise OSError(
+        f"py2opsin failed to run OPSIN on {name!r} after 3 attempts; "
+        f"last error: {lastError!r}"
+    ) from lastError
 
 
 def parseNameToMol(name: str) -> Chem.Mol:

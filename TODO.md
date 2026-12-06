@@ -63,8 +63,7 @@
       like "cocaine", "aspirin", "Benzoylmethylecgonine" (trivial parent
       "ecgonine" unrecognized) fail — and "cocaine" can even silently parse
       to garbage (C#C) when the tokenizer chops it into element symbols.
-      Also add a retry guard for a flaky py2opsin Windows PermissionError
-      on its temp input file
+      (The flaky py2opsin temp-file PermissionError retry guard is done.)
 - [ ] Oxidation-state assignment: compute oxidation numbers per element in a
       species (needed to report electronsTransferred for skeleton-balanced
       equations and as groundwork for electrochemistry)

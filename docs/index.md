@@ -14,6 +14,12 @@ Python helpers that simplify completing exercises from **OpenStax Chemistry 2e**
 - **Redox** — balancing half-reactions and skeleton equations (`chemscripts.Redox`)
 - **Stoichiometry** — molar mass from a formula string (`chemscripts.MolarMass`)
 
+## Reference
+
+- **Physical constants** — gas constants, Avogadro's number, Faraday
+  constant, quantum constants and more, with `importConstants()` printing
+  every value and definition (`chemscripts.Constants`)
+
 ## Shared infrastructure
 
 A few modules exist purely to support the ones above and hold no
