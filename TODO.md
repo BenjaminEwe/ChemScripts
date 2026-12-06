@@ -1,6 +1,16 @@
 # TODO
 
 ## Done
+- [x] Solubility.py — salt solubility classification per the OpenStax
+      Chemistry 2e solubility guidelines (Table 4.1): splits a neutral
+      salt formula into cation + anion by charge balancing against
+      SolubilityIons.json, applies the rules from SolubilityRules.json
+      in order (group 1/NH4+ cation rule first, then the matching anion
+      rule with its exception cations), answers the "which of these N
+      salts are (very) soluble?" exercise via saltSolubility /
+      classifySalts / solubleSalts / insolubleSalts / solubilityReport,
+      hydrate support, createCustomIon for unknown ions, and
+      Tests/test_Solubility.py (58 tests)
 - [x] OrganicStructures.py — compound name -> structure drawing: OPSIN
       (via py2opsin, needs Java) parses IUPAC/common names of all organic
       families (alkanes, alkenes, alkynes, aromatics, alcohols/ethers,

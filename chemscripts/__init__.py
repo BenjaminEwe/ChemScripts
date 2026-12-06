@@ -74,6 +74,20 @@ from .Redox import (
     balanceSkeletonEquation,
     combineHalfReactions,
 )
+from .Solubility import (
+    SaltSolubility,
+    SolubilityError,
+    SolubilityIon,
+    SolubilityRule,
+    classifySalts,
+    createCustomIon,
+    insolubleSalts,
+    loadIonDatabase,
+    loadRuleDatabase,
+    saltSolubility,
+    solubleSalts,
+    solubilityReport,
+)
 from .Stoichiometry import gravimetricAnalysis
 from .Titration import (
     SolutionInput,
@@ -150,6 +164,19 @@ __all__ = [
     "balanceHalfReaction",
     "balanceSkeletonEquation",
     "combineHalfReactions",
+    # Solubility
+    "SaltSolubility",
+    "SolubilityError",
+    "SolubilityIon",
+    "SolubilityRule",
+    "classifySalts",
+    "createCustomIon",
+    "insolubleSalts",
+    "loadIonDatabase",
+    "loadRuleDatabase",
+    "saltSolubility",
+    "solubleSalts",
+    "solubilityReport",
     # Stoichiometry
     "gravimetricAnalysis",
     # Titration

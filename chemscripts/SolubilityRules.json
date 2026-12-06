@@ -1,0 +1,58 @@
+{
+  "alkaliAmmonium": {
+    "kind": "cation",
+    "groups": ["alwaysSoluble"],
+    "solubility": "soluble",
+    "exceptionCations": [],
+    "exceptionCationGroups": [],
+    "description": "salts of the group 1 cations (Li+, Na+, K+, Rb+, Cs+) and of NH4+ are soluble, with no exceptions (Table 4.1)"
+  },
+  "halides": {
+    "kind": "anion",
+    "groups": ["halide"],
+    "solubility": "soluble",
+    "exceptionCations": ["Ag^+", "Hg2^2+", "Pb^2+"],
+    "exceptionCationGroups": [],
+    "description": "chloride, bromide and iodide salts are soluble, except those of Ag+, Hg2^2+ and Pb2+ (Table 4.1)"
+  },
+  "fluorides": {
+    "kind": "anion",
+    "groups": ["fluoride"],
+    "solubility": "soluble",
+    "exceptionCations": ["Pb^2+", "Fe^3+"],
+    "exceptionCationGroups": ["group2"],
+    "description": "fluoride salts are soluble, except those of the group 2 metal cations, Pb2+ and Fe3+ (Table 4.1)"
+  },
+  "nitrateAcetateChlorateBicarbonate": {
+    "kind": "anion",
+    "groups": ["generallySoluble"],
+    "solubility": "soluble",
+    "exceptionCations": [],
+    "exceptionCationGroups": [],
+    "description": "nitrate, chlorate, acetate and hydrogen carbonate (bicarbonate) salts are soluble, with no exceptions (Table 4.1)"
+  },
+  "sulfates": {
+    "kind": "anion",
+    "groups": ["sulfate"],
+    "solubility": "soluble",
+    "exceptionCations": ["Ag^+", "Ba^2+", "Ca^2+", "Hg2^2+", "Pb^2+", "Sr^2+"],
+    "exceptionCationGroups": [],
+    "description": "sulfate salts are soluble, except those of Ag+, Ba2+, Ca2+, Hg2^2+, Pb2+ and Sr2+ (Table 4.1)"
+  },
+  "carbonateChromatePhosphateSulfide": {
+    "kind": "anion",
+    "groups": ["insolubleAnion"],
+    "solubility": "insoluble",
+    "exceptionCations": [],
+    "exceptionCationGroups": ["alwaysSoluble"],
+    "description": "carbonate, chromate, phosphate and sulfide salts are insoluble, except those of the group 1 cations and NH4+ (Table 4.1)"
+  },
+  "hydroxides": {
+    "kind": "anion",
+    "groups": ["hydroxide"],
+    "solubility": "insoluble",
+    "exceptionCations": ["Ba^2+"],
+    "exceptionCationGroups": ["alwaysSoluble"],
+    "description": "hydroxide salts are insoluble, except those of the group 1 cations and Ba2+ (Table 4.1)"
+  }
+}
