@@ -56,6 +56,15 @@ from .GasLaws import (
     vanDerWaalsPressureByGasName,
 )
 from .MolarMass import ATOMIC_MASSES, MolarMassError, molarMass, molarMassBreakdown
+from .OrganicStructures import (
+    NameParseError,
+    StructureDrawing,
+    drawStructure,
+    nameToFormula,
+    nameToSmiles,
+    parseNameToMol,
+    structureToAscii,
+)
 from .Redox import (
     MEDIUMS,
     BalancedEquation,
@@ -125,6 +134,14 @@ __all__ = [
     "MolarMassError",
     "molarMass",
     "molarMassBreakdown",
+    # OrganicStructures
+    "NameParseError",
+    "StructureDrawing",
+    "drawStructure",
+    "nameToFormula",
+    "nameToSmiles",
+    "parseNameToMol",
+    "structureToAscii",
     # Redox
     "MEDIUMS",
     "BalancedEquation",

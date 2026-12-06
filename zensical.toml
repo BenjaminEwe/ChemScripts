@@ -35,6 +35,9 @@ nav = [
     { "Molar mass from a formula" = "subjects/molarMass.md" },
     { "Gravimetric analysis" = "subjects/gravimetricAnalysis.md" },
   ] },
+  { "Organic Chemistry" = [
+    { "Structures from names" = "subjects/organicStructures.md" },
+  ] },
 ]
 
 [project.theme]

@@ -1,6 +1,15 @@
 # TODO
 
 ## Done
+- [x] OrganicStructures.py — compound name -> structure drawing: OPSIN
+      (via py2opsin, needs Java) parses IUPAC/common names of all organic
+      families (alkanes, alkenes, alkynes, aromatics, alcohols/ethers,
+      aldehydes/ketones, carboxylic acids/esters, amines/amides) and RDKit
+      renders PNG/SVG (inline in Jupyter via StructureDrawing) plus a
+      custom ASCII skeletal renderer rasterized from the RDKit 2D
+      coordinates; also nameToSmiles and nameToFormula, fail-hard
+      NameParseError on unparsable names, with Tests/test_OrganicStructures.py
+      (64 tests)
 - [x] Stoichiometry.py — gravimetric analysis: mass percent of an analyte in
       a sample from the mass of an insoluble precipitate formed with an
       excess reagent (moles precipitate -> moles analyte via a configurable
@@ -58,4 +67,3 @@
       StandardReductionPotentials.json, Nernst equation, equilibrium constants
       from cell potential
 - [ ] Package everything into a single importable package (guideline 9)
-- [ ] Move the standalone test runner to pytest once pytest is installed
