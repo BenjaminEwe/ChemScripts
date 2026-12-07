@@ -1,7 +1,7 @@
 [project]
 site_name = "ChemScripts"
 site_description = "Python helpers for OpenStax Chemistry 2e exercises"
-site_url = "https://www.example.com/"
+site_url = "https://benjaminewe.github.io/ChemScripts/"
 
 # Emit page.html links instead of directory URLs so the built site works
 # when opened directly from the file system (no web server required).
