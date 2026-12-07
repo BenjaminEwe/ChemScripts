@@ -22,7 +22,7 @@ jobs:
           cache: pip
 
       - name: Install build and test dependencies
-        run: pip install build pytest pytest-html
+        run: pip install build pytest pytest-html pytest-xdist
 
       - name: Install package
         run: pip install -e .
