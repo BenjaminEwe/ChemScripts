@@ -4,7 +4,7 @@ Python helpers for working through exercises in [*Chemistry 2e*](https://opensta
 
 ## Installation
 
-Requires Python 3.11 or newer. No third-party dependencies.
+Requires Python 3.11 or newer. Runtime dependencies: `rdkit` (molecular structure handling) and `py2opsin` (IUPAC name parsing), which pip installs automatically. `py2opsin` additionally needs a **Java runtime (JRE 8+)** on your `PATH` — it drives the OPSIN jar through the `java` command — so IUPAC-name functionality requires Java to be installed; everything else works without it.
 
 ```bash
 pip install .

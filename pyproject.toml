@@ -11,7 +11,10 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Benjamin Ewe" }]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "py2opsin",
+    "rdkit",
+]
 
 [tool.setuptools]
 packages = ["chemscripts"]

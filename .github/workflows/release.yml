@@ -18,14 +18,11 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.x"
+          python-version: "3.13"
           cache: pip
 
-      - name: Install build and test dependencies
-        run: pip install build pytest pytest-html pytest-xdist
-
-      - name: Install package
-        run: pip install -e .
+      - name: Install package and build/test dependencies
+        run: pip install -e . build pytest pytest-html pytest-xdist
 
       - name: Run tests
         run: python -m pytest -n auto -q
