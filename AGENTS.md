@@ -15,7 +15,6 @@ All library code lives in the `chemscripts/` package (`chemscripts/*.py` modules
 4. `reference/OpenstaxChemistry2e.pdf` and `reference/myChemNotes.pdf` are available for you to read. `myChemNotes.pdf` is significnalty smaller so consider reading that one first.
 6. If you find new tasks of interest, add them to TODO.md and continue on your current task.
 7. If you have completed your task, look at TODO.md to find a next task
-8. If you come across a problem that seems difficult to implement in python, add it to HARD_PROBLEMS.md with a note on why this is difficult and go on to a different problem.
 9. Keep functionality spread across multiple dedicated files. These are then included in a final package.
 10. You do not need to support multiple SI unit inputs and outputs. For example you may require an input to be in Liters, provided that is documented in the function description.
 11. No legacy support: the package has no external users, so never keep compatibility shims, re-exports, or deprecated wrappers around for old call patterns. When a new structure is smarter, make the breaking change and update the tests, docs, and `Examples.ipynb` to match in the same commit.

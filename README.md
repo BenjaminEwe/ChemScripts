@@ -7,10 +7,10 @@ Python helpers for working through exercises in [*Chemistry 2e*](https://opensta
 Requires Python 3.11 or newer. No third-party dependencies.
 
 ```bash
-pip install chemscripts-0.1.0-py3-none-any.whl
+pip install .
 ```
 
-From a repository checkout, an editable install works too:
+For development, an editable install works too:
 
 ```bash
 pip install -e .
@@ -69,6 +69,6 @@ This project is **vibe-coded**: it is developed almost entirely with the Mistral
 
 - The code was written by an AI and reviewed by a human, but it is **not professionally audited**.
 - Every attempt is made to back calculations with tests and textbook sources, but **you should verify results independently** before relying on them — especially for graded work, lab calculations, or anything with real-world consequences.
-- If a result looks wrong, trust your instincts over the library, and please [open an issue](https://github.com/) describing the discrepancy.
+- If a result looks wrong, trust your instincts over the library, and please [open an issue](https://github.com/BenjaminEwe/ChemScripts/issues) describing the discrepancy.
 
 Use at your own risk.

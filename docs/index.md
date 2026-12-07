@@ -12,7 +12,19 @@ Python helpers that simplify completing exercises from **OpenStax Chemistry 2e**
 - **Transition Metals** — crystal-field spin states and magnetic moments
   (`chemscripts.CoordinationComplex`)
 - **Redox** — balancing half-reactions and skeleton equations (`chemscripts.Redox`)
+- **Electrochemistry** — standard reduction potentials and oxidizing/reducing
+  agent strength ranking (`chemscripts.Electrochemistry`)
 - **Stoichiometry** — molar mass from a formula string (`chemscripts.MolarMass`)
+  and gravimetric analysis (`chemscripts.Stoichiometry`)
+- **Solubility** — classifying salts as soluble or insoluble via the solubility
+  rules (`chemscripts.Solubility`)
+- **Electron Configuration** — ground-state configurations of neutral atoms and
+  simple ions (`chemscripts.ElectronConfig`)
+- **Lewis Structures** — building and drawing Lewis structures (`chemscripts.LewisStructures`)
+- **Coordination Complexes** — d-electron counts and high-spin/low-spin analysis
+  (`chemscripts.CoordinationComplex`)
+- **Organic Structures** — IUPAC/common names to formulas, SMILES and 2-D
+  drawings (`chemscripts.OrganicStructures`)
 
 ## Reference
 
